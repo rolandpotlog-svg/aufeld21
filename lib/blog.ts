@@ -1,5 +1,38 @@
 export const blogPosts = [
 {
+  "slug": "meeting-verschieben-organisieren",
+  "title": "Ein Meeting verschieben: Raum, Gäste und Unterlagen im Blick behalten",
+  "category": "Besprechungen organisieren",
+  "description": "Ein Kundentermin ändert sich: So stimmst du einen Ersatztermin ab, prüfst die Raumbuchung und hältst Einladungen und Unterlagen auf demselben Stand.",
+  "date": "2026-12-01",
+  "sections": [
+    {
+      "heading": "Eine Terminänderung betrifft mehr als den Kalender",
+      "text": "Ein Kunde kann den vereinbarten Termin nicht wahrnehmen. Du verschiebst die Einladung, doch der Besprechungsraum ist weiterhin für den alten Zeitpunkt reserviert. Oder der neue Termin steht im Kalender, während in einer früheren Nachricht noch die alte Uhrzeit genannt wird. Behandle eine Verschiebung deshalb als zusammenhängenden Ablauf: Ersatztermin abstimmen, Raum prüfen und alle Beteiligten eindeutig informieren. Eine geänderte Kalendereinladung allein erledigt diese Schritte nicht automatisch."
+    },
+    {
+      "heading": "Zuerst klären, was am Ersatztermin gebraucht wird",
+      "text": "Frage, ob nur der Zeitpunkt wechselt oder auch Dauer, Teilnehmerkreis und Gesprächsform. Vielleicht kommt eine Person beim Ersatztermin per Video dazu. Dann brauchst du neben einem freien Raum auch Zeit für die technische Vorbereitung. Halte die weiterhin benötigten Personen und das Ziel des Gesprächs fest. Schlage einen Termin erst verbindlich vor, wenn du deine eigene Verfügbarkeit und die benötigten räumlichen Möglichkeiten geprüft hast."
+    },
+    {
+      "heading": "Alte und neue Raumbuchung getrennt prüfen",
+      "text": "Schau nach, wie der Betreiber Änderungen und Stornierungen handhabt. Prüfe den neuen Zeitraum einschließlich Aufbau und Abschluss. Gib die alte Reservierung nach den geltenden Regeln frei, sobald feststeht, dass du sie nicht mehr brauchst. Wenn du noch auf eine Rückmeldung wartest, kläre, ob und wie lange eine vorläufige Reservierung möglich ist. Setze weder eine kostenlose Stornierung noch eine automatische Übertragung bereits gebuchter Zeit voraus. Entscheidend sind die vereinbarten Bedingungen und die bestätigte neue Buchung."
+    },
+    {
+      "heading": "Die Einladung eindeutig aktualisieren",
+      "text": "Nutze möglichst die bestehende Einladung, damit die Änderung dem bisherigen Termin zugeordnet bleibt. Nenne neuen Tag, Beginn, Ende und Treffpunkt ausdrücklich. Prüfe auch einen vorhandenen Videolink und die Hinweise zur Ankunft. Ein Beispiel für den Nachrichtentext: „Unser Gespräch findet nun am [Datum] von [Beginn] bis [Ende] in [Ort] statt. Der bisherige Termin entfällt. Bitte bestätige kurz, ob der neue Zeitpunkt für dich passt.“ Informiere auch Personen, die keinen Zugriff auf die Kalendereinladung haben, über euren vereinbarten Kommunikationsweg."
+    },
+    {
+      "heading": "Unterlagen und Vorbereitung mitverschieben",
+      "text": "Kontrolliere, welche Aufgaben bis zum ursprünglichen Termin erledigt sein sollten. Bleiben die Fristen bestehen oder werden sie ebenfalls geändert? Vermerke das ausdrücklich, statt aus einem späteren Gespräch automatisch eine spätere Abgabe abzuleiten. Stelle für den Ersatztermin die aktuelle Fassung der Unterlagen bereit und kennzeichne sie nachvollziehbar. Entferne überholte Angaben aus der Einladung. Plane deine eigene Vorbereitung neu ein, besonders wenn inzwischen weitere Rückmeldungen zum Projekt eingegangen sind."
+    },
+    {
+      "heading": "Vor dem Ersatztermin den Stand zusammenführen",
+      "text": "Prüfe abschließend, ob die entscheidenden Personen zugesagt haben, der Raum bestätigt ist und alle dieselben Orts- und Zeitangaben haben. Bei AUFELD21 in Traun-Oedt können Mitglieder den Meetingraum digital reservieren. Kläre Fragen zur Änderung einer Buchung direkt mit Julia und Roland. Wenn du einen regelmäßigen Arbeitsplatz mit Möglichkeiten für Kundengespräche suchst, zeigen sie dir Coworking-Plätze, möblierte Büros und den Meetingraum nach Vereinbarung. Die aktuelle Verfügbarkeit und passende Nutzung besprecht ihr persönlich."
+    }
+  ]
+},
+{
   "slug": "coworking-anfrage-formulieren",
   "title": "Coworking oder Büro anfragen: Welche Angaben helfen beim Angebot?",
   "category": "Arbeitsplatz finden",
