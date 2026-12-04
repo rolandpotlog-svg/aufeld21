@@ -38,7 +38,7 @@ import {
   Utensils,
   Users,
   Wifi,
-  Wrench,
+  Toilet,
   X,
 } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
@@ -58,6 +58,7 @@ import { initialPortalView, portalNavigation, visiblePortalView, type PortalView
 import { PushSettings, disconnectPushBeforeLogout } from "./push-settings";
 import { MeetingSettings } from "./meeting-settings";
 import { WifiAccessCard } from "./wifi-access";
+import { PrinterAccessCard } from "./printer-access";
 import { hasUnlimitedMeeting, packages, extraMeetingHourNet, type MeetingUsage, type PackageId } from "@/lib/members/packages";
 import { isTeamMember, type Member, type ManagedMember } from "@/lib/members/directory";
 import { bookingCancellationError, cancelOwnBooking } from "@/lib/bookings/cancellation";
@@ -229,7 +230,7 @@ function BookingApp({ demo }: { demo: boolean }) {
     setRequestedView(next);
     if (next === "invoices") window.scrollTo(0, 0);
   }
-  const [adminTab, setAdminTab] = useState<"overview" | "people" | "invoices" | "documents" | "issues" | "emails" | "contacts">(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("view") === "issues" ? "issues" : "overview");
+  const [adminTab, setAdminTab] = useState<"overview" | "people" | "invoices" | "documents" | "issues" | "emails" | "contacts" | "access">(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("view") === "issues" ? "issues" : "overview");
   const [issueDraft, setIssueDraft] = useState<IssueDraft | null>(null);
   const [sendingIssue, setSendingIssue] = useState(false);
   const [issueError, setIssueError] = useState("");
@@ -1527,6 +1528,7 @@ function BookingApp({ demo }: { demo: boolean }) {
           </div>
 
           <WifiAccessCard key={member.id} supabase={supabase} />
+          <PrinterAccessCard key={`printer-${member.id}`} supabase={supabase} />
 
           <div className="mt-6 grid gap-5 md:grid-cols-3">
             <article className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm md:col-span-2">
@@ -1625,12 +1627,12 @@ function BookingApp({ demo }: { demo: boolean }) {
 
             <article className="rounded-3xl bg-emerald-50 p-6 sm:p-7">
               <p className="text-sm font-medium text-emerald-800">Space-Status</p>
-              <h2 className="mt-1 text-2xl font-semibold tracking-tight">Fast alles läuft.</h2>
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight">Alles läuft.</h2>
               <div className="mt-6 space-y-3">
                 <div className="flex items-center gap-3 rounded-2xl bg-white/80 p-4"><Wifi size={20} className="text-emerald-700" /><span className="font-medium">WLAN online</span><span className="ml-auto h-2.5 w-2.5 rounded-full bg-emerald-500" /></div>
                 <div className="flex items-center gap-3 rounded-2xl bg-white/80 p-4"><Utensils size={20} className="text-emerald-700" /><span className="font-medium">Küche verfügbar</span><span className="ml-auto h-2.5 w-2.5 rounded-full bg-emerald-500" /></div>
                 <div className="flex items-center gap-3 rounded-2xl bg-white/80 p-4"><Snowflake size={20} className="text-emerald-700" /><span className="font-medium">Klimaanlage in Betrieb</span><span className="ml-auto h-2.5 w-2.5 rounded-full bg-emerald-500" /></div>
-                <div className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4"><Wrench size={20} className="text-amber-700" /><span className="font-medium text-amber-950">Pissoir außer Betrieb</span><span className="ml-auto h-2.5 w-2.5 rounded-full bg-amber-500" /></div>
+                <div className="flex items-center gap-3 rounded-2xl bg-white/80 p-4"><Toilet size={20} className="text-emerald-700" /><span className="font-medium">Pissoir in Betrieb</span><span className="ml-auto h-2.5 w-2.5 rounded-full bg-emerald-500" /></div>
               </div>
               <button
                 onClick={() => {
@@ -1769,13 +1771,14 @@ function BookingApp({ demo }: { demo: boolean }) {
             </div>
           </div>
 
-          <nav className="mt-6 grid grid-cols-2 gap-2 rounded-2xl bg-stone-100 p-1 sm:grid-cols-3 lg:grid-cols-7" aria-label="Adminbereiche">
-            {([['overview', 'Übersicht'], ['contacts', 'Anfragen'], ['people', 'Personen'], ['invoices', 'Rechnungen'], ['documents', 'Unterlagen'], ['issues', 'Meldungen'], ['emails', 'E-Mail & Push']] as const).map(([tabValue, label]) => (
+          <nav className="mt-6 grid grid-cols-2 gap-2 rounded-2xl bg-stone-100 p-1 sm:grid-cols-4 xl:grid-cols-8" aria-label="Adminbereiche">
+            {([['overview', 'Übersicht'], ['contacts', 'Anfragen'], ['people', 'Personen'], ['invoices', 'Rechnungen'], ['documents', 'Unterlagen'], ['issues', 'Meldungen'], ['access', 'Zugänge'], ['emails', 'E-Mail & Push']] as const).map(([tabValue, label]) => (
               <button key={tabValue} onClick={() => setAdminTab(tabValue)} className={`flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition ${adminTab === tabValue ? "bg-white text-stone-900 shadow-sm" : "text-stone-500 hover:text-stone-800"}`}>{label}{tabValue === "contacts" && <EnquiryBadge supabase={supabase} revision={revision} />}{tabValue === "issues" && openIssueReports.length > 0 && <span className="grid min-h-5 min-w-5 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{openIssueReports.length > 9 ? "9+" : openIssueReports.length}</span>}</button>
             ))}
           </nav>
 
           {adminTab === "contacts" && <ContactRequests supabase={supabase} revision={revision} onChange={refreshPortal} />}
+          {adminTab === "access" && <PrinterAccessCard key={`printer-admin-${member.id}`} supabase={supabase} manage />}
 
           {adminTab === "emails" && <>
             {supabase && <PushSettings supabase={supabase} />}

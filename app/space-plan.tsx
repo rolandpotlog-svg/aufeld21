@@ -12,7 +12,7 @@ const spaces: Record<SpaceId, { name: string; usage?: string; size?: string; det
   office4: { name: "Büro 4", usage: "Flexbüro · 4 Sitzplätze", size: "24,78 m²", detail: "Flexibel nutzbares Gemeinschaftsbüro mit vier vollwertigen Arbeitsplätzen.", icon: BriefcaseBusiness, tone: "bg-[#eff7df] text-[#24301f]" },
   meeting: { name: "Meetingraum", size: "15,64 m²", detail: "Für Kundentermine und Besprechungen – direkt über den Kalender buchbar.", icon: Presentation, tone: "bg-[#dff5e9] text-[#173b2b]" },
   kitchen: { name: "Küche", size: "12,60 m²", detail: "Gemeinschaftsküche mit Geschirrspüler. Benutztes Geschirr bitte gleich einräumen.", icon: ChefHat, tone: "bg-[#fbf3d9] text-[#4a3918]" },
-  wc: { name: "WC & Bad", size: "5,39 m²", detail: "Gemeinsamer Sanitärbereich neben der Küche. Das Pissoir ist derzeit außer Betrieb.", icon: Toilet, tone: "bg-[#e9f1f2] text-[#243638]" },
+  wc: { name: "WC & Bad", size: "5,39 m²", detail: "Gemeinsamer Sanitärbereich neben der Küche. WC und Pissoir sind in Betrieb.", icon: Toilet, tone: "bg-[#e9f1f2] text-[#243638]" },
   balcony: { name: "Balkon", size: "17,15 m²", detail: "Durchgehender Außenbereich an der Ostseite – erreichbar beim Büro- und Meetingbereich.", icon: Trees, tone: "bg-[#eef0ec] text-[#343a32]" },
 };
 

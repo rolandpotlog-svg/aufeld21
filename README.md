@@ -162,3 +162,11 @@ Gemeinsame Dokumente werden über `space_documents` mit einem privaten `space/�
 Meldungen, Rechnungen und Unterlagen aktualisieren sich beim Zurückkehren ins Portal sowie minütlich im sichtbaren Tab. Das sind **In-App-Hinweise**; die Lesebestätigung bleibt browserbezogen. Seit dem Update vom 07.09.2026 gibt es zusätzlich optionalen Betriebssystem-Push für neue Meldungen ausschließlich für Julia und Roland (Einrichtung siehe oben). Mieter-Rechnungen erhalten weiterhin In-App- und E-Mail-Hinweise, keinen Handy-Push.
 
 Tests: `npm test` prüft Monatsgrenzen, aliquote Miete, Rechnungsfilter, lokale Postgres-Transaktionen/Rollback, Zugriffsrechte und mehrseitige PDFs. Die Datenbanktests laufen ausschließlich in PGlite im Arbeitsspeicher und berühren keine Produktionsdaten. Mobile Browser-Emulation ersetzt keinen abschließenden iPhone-/Android-Test.
+
+## Gemeinsamer Drucker-/Scanner-Zugang
+
+Im Portal unter **Admin → Zugänge → Zugangsdaten hinterlegen** den gemeinsamen Druck-/Scan-Benutzernamen und das zugehörige Passwort eingeben und für Mitglieder freigeben. Kein Geräte-Administratorkonto verwenden. Die Freigabe zeigt die Daten allen aktiven Mitgliedern (auch Mitarbeitern) auf der Startseite beim WLAN an, mit Kopierbuttons und zunächst verdecktem Passwort. Sie konfiguriert weder Drucker noch Netzwerk oder Treiber.
+
+Voraussetzung ist `20261204200732_member_printer_access.sql`. Die Zugangsdaten werden ausschließlich im bestehenden Supabase Vault unter dem Namen `aufeld21_member_printer` verschlüsselt gespeichert; keine echten Werte in Code, Migrationen, Logs, Browser-Speichern oder Dokumentation ablegen. Es werden keine Beispiel-Zugangsdaten in der Produktion angelegt. Bis zur Eingabe zeigt die Karte einen Einrichtungshinweis.
+
+`/api/space/printer` validiert die Anmeldung, führt RPCs mit der Identität des Mitglieds aus und sendet `Cache-Control: private, no-store`. Die privaten Datenbankfunktionen prüfen bei jedem Aufruf die aktuelle Mitgliedschaft bzw. Adminrolle; die öffentlichen Wrapper sind `SECURITY INVOKER`. Direkter Vault-Zugriff und anonyme RPC-Aufrufe bleiben gesperrt. Versionsprüfung und Transaktionssperre verhindern das Überschreiben inzwischen geänderter Daten. Bei einer Netzwerkunterbrechung den gespeicherten Stand neu laden, bevor erneut gespeichert wird.
