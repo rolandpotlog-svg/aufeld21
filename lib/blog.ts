@@ -1,5 +1,38 @@
 export const blogPosts = [
 {
+  "slug": "urlaubsuebergabe-kleines-team",
+  "title": "Urlaubsübergabe im kleinen Team: Was die Vertretung wirklich braucht",
+  "category": "Zusammenarbeit organisieren",
+  "description": "Vor dem Urlaub laufende Projekte übergeben: Stand, nächste Schritte, Zuständigkeit und Ablage so festhalten, dass dein kleines Team weiterarbeiten kann.",
+  "date": "2026-12-04",
+  "sections": [
+    {
+      "heading": "Nicht den ganzen Posteingang übergeben",
+      "text": "Vor deiner Abwesenheit sind noch Angebote offen, Rückmeldungen angekündigt und Termine vereinbart. Eine Sammlung weitergeleiteter E-Mails erklärt der Vertretung selten, was sie tatsächlich tun soll. Beginne mit den Vorgängen, bei denen während deiner Abwesenheit eine Handlung oder Entscheidung nötig werden könnte. Alles andere bleibt in der normalen Projektablage. Ziel der Übergabe ist, dass eine andere Person den nächsten Schritt erkennt, ohne deine gesamte Arbeit rekonstruieren zu müssen."
+    },
+    {
+      "heading": "Für jeden offenen Vorgang dieselben Angaben festhalten",
+      "text": "Notiere den bestätigten Stand, die nächste konkrete Handlung, den dazugehörigen Termin und die zuständige Person. Ergänze einen Verweis auf die aktuelle Datei und die noch fehlende Information. Eine kurze Vorlage lautet: „Stand: [was ist erledigt]. Als Nächstes: [Handlung] bis [Datum]. Zuständig: [Person]. Unterlagen: [Ablage]. Offen: [Frage und Ansprechpartner].“ Trenne dabei einen eigenen Vorschlag von einer bereits bestätigten Absprache. So wird aus einer allgemeinen Aufgabe wie Angebot betreuen ein nachvollziehbarer Ablauf."
+    },
+    {
+      "heading": "Entscheidungsspielraum ausdrücklich besprechen",
+      "text": "Kläre, was die Vertretung selbst entscheiden darf und bei welchen Punkten sie Rücksprache halten muss. Wer kann zum Beispiel einen Entwurf zur internen Prüfung weitergeben, wer darf eine Änderung gegenüber dem Kunden zusagen? Benenne für dringende Fragen eine tatsächlich verfügbare Ansprechperson. Vereinbart auch, wie mit Aufgaben umgegangen wird, die bis zu deiner Rückkehr warten können. Deine Abwesenheit sollte nicht stillschweigend bedeuten, dass jemand neue Befugnisse übernimmt oder du jederzeit erreichbar bist."
+    },
+    {
+      "heading": "Den Zugriff gemeinsam ausprobieren",
+      "text": "Lass die Vertretung während der Übergabe die verlinkte Datei selbst öffnen und den aktuellen Bearbeitungsstand finden. Ein Link allein zeigt noch nicht, ob die benötigte Berechtigung vorhanden ist. Nutzt dafür eure vorgesehenen Arbeitskonten und Freigabewege; Passwörter gehören nicht in die Übergabenotiz. Wenn Ausdrucke oder Arbeitsmittel benötigt werden, klärt den vereinbarten Aufbewahrungsort. Die Person sollte die Dinge ohne Suche auf fremden Schreibtischen finden können. Vertrauliche Unterlagen bleiben in der dafür vorgesehenen Ablage."
+    },
+    {
+      "heading": "Eine kurze Probe macht Lücken sichtbar",
+      "text": "Bitte dein Gegenüber, einen offenen Vorgang anhand der Notiz zusammenzufassen: Was würde als Nächstes passieren, welche Information fehlt und wer wird gefragt? Ergänzt unklare Punkte direkt in derselben Übersicht. Haltet während der Vertretung Ergebnisse dort fest, damit nach deiner Rückkehr keine zweite Übergabe aus verstreuten Nachrichten entsteht. Plane einen kurzen Rückblick ein: Was ist erledigt, was wartet noch und welche Vereinbarung hat sich geändert? So bleibt die Übersicht auch nach der Abwesenheit brauchbar."
+    },
+    {
+      "heading": "Gemeinsamer Arbeitsort ist nicht automatisch Vertretung",
+      "text": "Menschen am benachbarten Coworking-Schreibtisch gehören nicht automatisch zu deinem Team und übernehmen keine Aufgaben, nur weil sie vor Ort sind. Stimme eine Vertretung ausdrücklich mit den zuständigen Personen ab. Wenn jemand zusätzlich deinen Arbeitsplatz nutzen soll, kläre die erlaubte Nutzung und den Zugang vorher mit dem Betreiber. Bei AUFELD21 in Traun-Oedt zeigen dir Julia und Roland Coworking-Plätze und möblierte Büros nach Vereinbarung. Bring euren Bedarf an gleichzeitigen Arbeitsplätzen und vertraulichen Abstimmungen zur Besichtigung mit. Die passende Nutzung und aktuelle Verfügbarkeit besprecht ihr persönlich."
+    }
+  ]
+},
+{
   "slug": "meeting-verschieben-organisieren",
   "title": "Ein Meeting verschieben: Raum, Gäste und Unterlagen im Blick behalten",
   "category": "Besprechungen organisieren",
