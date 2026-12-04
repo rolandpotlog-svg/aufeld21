@@ -59,6 +59,7 @@ import { PushSettings, disconnectPushBeforeLogout } from "./push-settings";
 import { MeetingSettings } from "./meeting-settings";
 import { WifiAccessCard } from "./wifi-access";
 import { PrinterAccessCard } from "./printer-access";
+import { ChristmasAnnouncement } from "./christmas-announcement";
 import { hasUnlimitedMeeting, packages, extraMeetingHourNet, type MeetingUsage, type PackageId } from "@/lib/members/packages";
 import { isTeamMember, type Member, type ManagedMember } from "@/lib/members/directory";
 import { bookingCancellationError, cancelOwnBooking } from "@/lib/bookings/cancellation";
@@ -395,7 +396,8 @@ function BookingApp({ demo }: { demo: boolean }) {
     };
   }, [session, sessionReady, supabase]);
 
-  useDialogFocus(Boolean(draft || selectedBooking || issueDraft || paymentDraft || contractDraft || inviteDraft || bonusTarget || billingMember || depositMember || accessMember), draft ? 'booking-form' : selectedBooking ? 'booking-details' : 'other');
+  const portalDialogOpen = Boolean(draft || selectedBooking || issueDraft || paymentDraft || contractDraft || inviteDraft || bonusTarget || billingMember || depositMember || accessMember);
+  useDialogFocus(portalDialogOpen, draft ? 'booking-form' : selectedBooking ? 'booking-details' : 'other');
 
   const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
   const days = eachDayOfInterval({ start: weekStart, end: weekEnd });
@@ -1430,6 +1432,11 @@ function BookingApp({ demo }: { demo: boolean }) {
           ))}
         </nav>
       </header>
+
+      {member.active && (demo || session?.user.id === member.id) && <ChristmasAnnouncement
+        key={member.id} memberId={member.id} supabase={supabase}
+        blocked={portalDialogOpen} showCard={view === "dashboard"}
+      />}
 
       {view === "dashboard" && (
         <section className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 sm:py-10">

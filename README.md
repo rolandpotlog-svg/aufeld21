@@ -163,6 +163,16 @@ Meldungen, Rechnungen und Unterlagen aktualisieren sich beim Zurückkehren ins P
 
 Tests: `npm test` prüft Monatsgrenzen, aliquote Miete, Rechnungsfilter, lokale Postgres-Transaktionen/Rollback, Zugriffsrechte und mehrseitige PDFs. Die Datenbanktests laufen ausschließlich in PGlite im Arbeitsspeicher und berühren keine Produktionsdaten. Mobile Browser-Emulation ersetzt keinen abschließenden iPhone-/Android-Test.
 
+## Weihnachtsfeier im Mitgliederportal
+
+Die Einladung zur Weihnachtsfeier von Immo-Kredit & AUFELD21 am **08.01.2027 um 15:30 Uhr**, Aufeldstraße 21, 4050 Traun, erscheint nach erfolgreicher Anmeldung für alle aktiven Mitglieder, unabhängig von ihrer Rolle. Passwort-Einrichtung und bereits geöffnete Portal-Dialoge haben Vorrang. Die Einladung und ihre Startseitenkarte werden ab **09.01.2027, 00:00 Uhr (Europe/Vienna)** automatisch ausgeblendet.
+
+**Einladung gelesen** speichert eine kontobezogene Lesebestätigung, keine Teilnahmezusage. Danach öffnet sich die Einladung nicht mehr automatisch; die Karte auf der Portal-Startseite öffnet sie weiterhin manuell. Das Kreuz oder Escape schließen sie nur vorübergehend. Bei fehlgeschlagener Speicherung bleibt eine sichtbare Fehlermeldung. In der lokalen Demo wird ausschließlich eine Demo-Bestätigung im Browser gespeichert.
+
+Vor dem Anwendungscode die Migration `20261204215958_member_announcement_receipts.sql` ausrollen. Die Tabelle erlaubt aktiven Mitgliedern per RLS nur das Lesen und erstmalige Einfügen ihrer eigenen Bestätigung; Zeitpunkt und fremde Bestätigungen sind nicht beschreibbar. Keine E-Mail, Push-Nachricht oder RSVP-Liste wird erzeugt. Tests: `lib/portal/announcements*.test.ts`. Die Route `/portal/vorschau-weihnachtsfeier` ist nur in der lokalen Entwicklung verfügbar und liefert in Produktion 404.
+
+Prüfstand 04.12.2026: Die Einladungsdateien bestehen die gezielte ESLint-Prüfung. Das projektweite Lint meldet einen bestehenden `set-state-in-effect`-Befund in `printer-access.tsx`. `npm audit --omit=dev` meldet im unveränderten Abhängigkeitsbestand vier betroffene Pakete (drei hoch, eines kritisch: Next.js, sharp, source-map-js und postcss). Diese Veröffentlichung aktualisiert keine Abhängigkeiten. Ein separates, zeitnahes Sicherheitsupdate mit Regressionstests ist erforderlich; insbesondere die [Next.js-/sharp-Sicherheitsmeldung](https://github.com/advisories/GHSA-2464-fhr4-w9xw) beachten. Die derzeitige Konfiguration erlaubt keine externen Bildquellen, verwendet kein `next/og` und läuft bei Vercel; daraus folgt keine pauschale Entwarnung für sämtliche Audit-Befunde.
+
 ## Gemeinsamer Drucker-/Scanner-Zugang
 
 Im Portal unter **Admin → Zugänge → Zugangsdaten hinterlegen** den gemeinsamen Druck-/Scan-Benutzernamen und das zugehörige Passwort eingeben und für Mitglieder freigeben. Kein Geräte-Administratorkonto verwenden. Die Freigabe zeigt die Daten allen aktiven Mitgliedern (auch Mitarbeitern) auf der Startseite beim WLAN an, mit Kopierbuttons und zunächst verdecktem Passwort. Sie konfiguriert weder Drucker noch Netzwerk oder Treiber.
