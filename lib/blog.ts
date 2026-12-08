@@ -1,5 +1,38 @@
 export const blogPosts = [
 {
+  "slug": "entscheidungen-im-kleinen-team-festhalten",
+  "title": "Entscheidungen im kleinen Team festhalten: Was wurde wirklich vereinbart?",
+  "category": "Zusammenarbeit organisieren",
+  "description": "Vorschlag, Entscheidung oder offene Frage? So hält dein kleines Team Absprachen nachvollziehbar fest und arbeitet mit demselben Stand weiter.",
+  "date": "2026-12-08",
+  "sections": [
+    {
+      "heading": "Wenn alle mit einem anderen Ergebnis weiterarbeiten",
+      "text": "Nach einer Besprechung beginnt eine Person bereits mit der Umsetzung, während eine andere noch auf eine Freigabe wartet. Dafür braucht es keinen großen Konflikt: Manchmal wurde ein Vorschlag einfach wie eine Entscheidung verstanden. Eine kurze Entscheidungsnotiz hilft, den gemeinsamen Stand sichtbar zu machen. Sie ersetzt kein vollständiges Gesprächsprotokoll und muss auch nicht jede Wortmeldung enthalten. Entscheidend ist, dass später erkennbar bleibt, was gilt und was noch offen ist."
+    },
+    {
+      "heading": "Vorschlag, Entscheidung und Aufgabe getrennt notieren",
+      "text": "Ein Vorschlag beschreibt eine mögliche Lösung. Eine Entscheidung legt fest, welche Lösung die zuständigen Personen tatsächlich gewählt haben. Eine Aufgabe beschreibt den nächsten Arbeitsschritt. Halte diese drei Dinge getrennt fest. „Wir könnten die Präsentation kürzen“ ist noch keine Freigabe, Folien zu löschen. „Wir verwenden die kurze Fassung für den Kundentermin; Lea bereitet sie bis Donnerstag vor“ enthält dagegen eine Entscheidung und einen Auftrag. Das Beispiel ist eine Vorlage, keine Schilderung eines tatsächlichen Projekts."
+    },
+    {
+      "heading": "Eine kleine Vorlage statt eines langen Protokolls",
+      "text": "Nutze für wichtige Absprachen dieselben Felder: Thema, Datum, Entscheidung, Begründung, zuständige Person und nächster Schritt. Ergänze einen Link zur betroffenen Fassung. Eine Vorlage lautet: „Für [Anlass] verwenden wir [gewählte Lösung], weil [entscheidender Grund]. Bestätigt durch [zuständige Person] am [Datum]. [Person] erledigt [Schritt] bis [Termin]. Grundlage: [Datei oder Versionsstand]. Noch offen: [Frage].“ Lass ein unbekanntes Feld ausdrücklich offen, statt eine Zuständigkeit oder Frist zu vermuten."
+    },
+    {
+      "heading": "Vor dem Auseinandergehen den Wortlaut prüfen",
+      "text": "Lies die zentrale Entscheidung am Ende des Gesprächs kurz vor. Frage gezielt, ob sie den gemeinsam bestätigten Stand wiedergibt. Wenn eine notwendige Freigabe fehlt, kennzeichne den Punkt als Vorschlag oder ausstehende Entscheidung. Schweigen in einem Gruppenchat sollte nicht automatisch als Zustimmung gelten. Vereinbart, wer eine Rückmeldung geben muss und bis wann. So kann die Umsetzung auf einem klaren Stand beginnen, auch wenn nicht alle am selben Tag im Büro sind."
+    },
+    {
+      "heading": "Änderungen nachvollziehbar ergänzen",
+      "text": "Legt die Notiz dort ab, wo ihr auch das Projekt bearbeitet, und teilt den Link mit den berechtigten Beteiligten. Wenn sich die Entscheidung später ändert, überschreibt den alten Stand nicht kommentarlos. Vermerkt das neue Datum, die geänderte Entscheidung und den Grund. Kennzeichnet die frühere Fassung als ersetzt. Besonders bei mehreren Entwürfen hilft ein eindeutiger Dateiname oder Versionsstand. Beschränkt den Inhalt auf das, was das Team für die Arbeit braucht; persönliche oder vertrauliche Angaben gehören nicht an ein gemeinsam sichtbares Board."
+    },
+    {
+      "heading": "Gemeinsame Abstimmung und einzelne Arbeitsschritte verbinden",
+      "text": "Für ein kleines Team können gemeinsame Bürozeiten eine Gelegenheit sein, offene Entscheidungen zu klären und danach einzeln weiterzuarbeiten. Entscheidend sind ein geeigneter Gesprächsort und eine gemeinsame Ablage, die auch außerhalb des Büros zugänglich ist. Bei AUFELD21 in Traun-Oedt zeigen dir Julia und Roland Coworking-Plätze und möblierte Büros nach Vereinbarung. Besprecht bei der Besichtigung, wie viele Personen gleichzeitig arbeiten und welche Gespräche einen separaten Raum brauchen. Passende Nutzung und aktuelle Verfügbarkeit klären wir persönlich."
+    }
+  ]
+},
+{
   "slug": "urlaubsuebergabe-kleines-team",
   "title": "Urlaubsübergabe im kleinen Team: Was die Vertretung wirklich braucht",
   "category": "Zusammenarbeit organisieren",
