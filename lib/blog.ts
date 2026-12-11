@@ -1,5 +1,38 @@
 export const blogPosts = [
 {
+  "slug": "online-weiterbildung-im-coworking",
+  "title": "Online-Weiterbildung im Coworking: So planst du deinen Lernblock",
+  "category": "Lernen im Arbeitsalltag",
+  "description": "Videokurs oder Live-Seminar? So bereitest du Lernzeit, Technik und einen passenden Arbeitsplatz vor und überträgst das Gelernte in deinen Arbeitsalltag.",
+  "date": "2026-12-11",
+  "sections": [
+    {
+      "heading": "Zuerst das Kursformat prüfen",
+      "text": "Du möchtest eine neue Anwendung lernen oder an einer fachlichen Weiterbildung teilnehmen und dafür deinen Coworking-Arbeitsplatz nutzen. Schau vor der Buchung auf den Ablauf: Siehst du aufgezeichnete Videos in deinem eigenen Tempo an, oder musst du zu festen Zeiten sprechen, die Kamera einschalten und in Gruppen arbeiten? Ein stiller Videokurs stellt andere Anforderungen an den Platz als ein interaktives Live-Seminar. Prüfe auch, ob Übungen, bestimmte Programme oder vorbereitende Unterlagen dazugehören. Der Kurstitel allein sagt darüber wenig aus."
+    },
+    {
+      "heading": "Mit einer konkreten Frage in den Lernblock gehen",
+      "text": "Formuliere, was du danach selbst tun können möchtest. Zum Beispiel: eine Vorlage in der neuen Anwendung anlegen und für einen eigenen Arbeitsvorgang verwenden. Wähle dafür den passenden Kursabschnitt, statt sämtliche verfügbaren Videos in einen Arbeitstag zu packen. Halte Fragen fest, die du im Kurs klären willst. Bei einer festen Seminarzeit blockierst du auch die Vorbereitung und einen anschließenden Zeitraum zum Ausprobieren. Stimme deine Erreichbarkeit mit den Menschen ab, die an diesem Tag auf eine Rückmeldung von dir warten."
+    },
+    {
+      "heading": "Zuhören und Mitsprechen brauchen unterschiedliche Bedingungen",
+      "text": "Für aufgezeichnete Inhalte können Kopfhörer am offenen Arbeitsplatz passen, sofern die Umgebung und die Regeln vor Ort dazu geeignet sind. Sobald du regelmäßig mitsprechen musst, hören andere deine Stimme trotzdem. Kläre dafür einen separaten Raum und dessen Verfügbarkeit für den gesamten benötigten Zeitraum. Eine Mitgliedschaft bedeutet nicht, dass ein gemeinsam genutzter Raum jederzeit frei ist. Wenn der Kurs eine Prüfung enthält, prüfe die Vorgaben des Veranstalters zum Raum und zur Aufsicht vorab; ein offener Coworking-Platz erfüllt sie nicht automatisch."
+    },
+    {
+      "heading": "Den tatsächlichen Zugang vor dem Start testen",
+      "text": "Öffne die Kursplattform mit dem Konto, das du verwenden wirst. Prüfe, ob du die Unterlagen aufrufen kannst und ob erforderliche Programme bereits installiert und freigeschaltet sind. Teste bei einem Live-Seminar Kamera, Mikrofon und Kopfhörer in der vorgesehenen Anwendung. Lege Ladegerät und benötigte Adapter bereit. Wenn du gleichzeitig einem Video folgen und in einer Anwendung üben willst, überlege, wie du die Fenster anordnest. Ein zusätzlicher Bildschirm kann dabei helfen, muss aber am gewählten Platz tatsächlich nutzbar sein. Kläre benötigte Ausstattung vorher, statt sie vorauszusetzen."
+    },
+    {
+      "heading": "Aus dem Kurs eine eigene Übung machen",
+      "text": "Notiere während des Lernens nicht jede Folie. Halte vor allem den Ablauf fest, den du selbst anwenden willst, und kennzeichne offene Fragen. Probiere einen Schritt mit geeigneten Beispieldaten aus. Echte Kundendaten gehören nicht ungeprüft in eine Übung, einen Kurschat oder eine Bildschirmfreigabe. Schließe vor dem Teilen deines Bildschirms andere Dokumente und Benachrichtigungen. Prüfe nach dem Kurs, ob du die gewählte Aufgabe mit deinen Notizen wiederholen kannst. Wenn nicht, ergänze genau den fehlenden Schritt oder frage beim Veranstalter nach."
+    },
+    {
+      "heading": "Lernzeit im regelmäßigen Arbeitsalltag unterbringen",
+      "text": "Lege zum Abschluss fest, bei welcher nächsten Aufgabe du das Gelernte einsetzt. Speichere deine Übung, die eigenen Notizen und den Verweis auf das passende Kurskapitel gemeinsam ab. So kannst du später gezielt nachsehen. Wenn Weiterbildung regelmäßig zu deiner Arbeit gehört, bring den Bedarf an stillen Lernphasen und interaktiven Terminen zur Arbeitsplatzbesichtigung mit. Bei AUFELD21 in Traun-Oedt zeigen dir Julia und Roland Coworking-Plätze und möblierte Büros nach Vereinbarung. Mitglieder können den Meetingraum digital reservieren. Welche Nutzung zu deinem Kursformat passt und aktuell verfügbar ist, klären wir persönlich."
+    }
+  ]
+},
+{
   "slug": "entscheidungen-im-kleinen-team-festhalten",
   "title": "Entscheidungen im kleinen Team festhalten: Was wurde wirklich vereinbart?",
   "category": "Zusammenarbeit organisieren",
