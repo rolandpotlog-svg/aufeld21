@@ -1,5 +1,38 @@
 export const blogPosts = [
 {
+  "slug": "zwischen-homeoffice-und-coworking-wechseln",
+  "title": "Zwischen Homeoffice und Coworking wechseln: Ohne jeden Tag neu anzufangen",
+  "category": "Arbeitsorte organisieren",
+  "description": "Dateien, Ladegerät und nächste Schritte: So organisierst du den regelmäßigen Wechsel zwischen Homeoffice und Coworking ohne doppelte Ablage.",
+  "date": "2026-12-15",
+  "sections": [
+    {
+      "heading": "Der Arbeitsstand soll mitkommen",
+      "text": "Am Coworking-Platz liegt das richtige Kabel, zu Hause die aktuelle Notiz – und auf dem Laptop eine ältere Fassung des Angebots. Wer regelmäßig an verschiedenen Orten arbeitet, braucht einen verlässlichen Übergang. Dabei geht es nicht darum, beide Arbeitsplätze identisch einzurichten. Entscheidend ist, dass du am nächsten Ort mit dem richtigen Stand weiterarbeiten kannst. Nimm eine konkrete wiederkehrende Aufgabe als Beispiel: Was brauchst du, um sie heute zu Hause zu beginnen und morgen im Coworking fertigzustellen?"
+    },
+    {
+      "heading": "Eine verbindliche Ablage statt Dateien an dich selbst schicken",
+      "text": "Lege fest, wo die bearbeitbare Originaldatei liegt. Nutze dafür die von deinem Unternehmen freigegebene Ablage und öffne das Dokument an beiden Orten aus derselben Quelle. E-Mail-Anhänge an dich selbst oder Kopien mit immer neuen Dateinamen machen den aktuellen Stand schwer erkennbar. Prüfe vor dem Ortswechsel, ob Änderungen gespeichert und gegebenenfalls vollständig synchronisiert sind. Wenn du unterwegs offline arbeiten musst, kläre vorher, welche Dateien dafür freigegeben werden dürfen und wie spätere Versionskonflikte aufgelöst werden. Ein Synchronisationsdienst ersetzt keine gesonderte Datensicherung."
+    },
+    {
+      "heading": "Arbeitsmittel in Mitnehmen und Vor-Ort-Bleiben aufteilen",
+      "text": "Erstelle eine kurze Liste mit den Dingen, die du tatsächlich täglich transportierst: etwa Laptop, Ladegerät, Headset und benötigter Adapter. Bewahre kleine Teile zusammen auf, damit du beim Einpacken nicht jedes Kabel einzeln suchen musst. Überlege bei häufig vergessenen Arbeitsmitteln, ob ein zweites Exemplar am anderen Ort sinnvoll ist. Prüfe zuvor Anschluss und Leistung; äußerlich ähnliche Kabel erfüllen nicht immer denselben Zweck. Ob Bildschirm, Tastatur oder Unterlagen im Coworking bleiben dürfen, hängt vom gewählten Platz und der Vereinbarung vor Ort ab. Setze eine persönliche oder abschließbare Aufbewahrung nicht voraus."
+    },
+    {
+      "heading": "Zugänge einmal unter echten Bedingungen prüfen",
+      "text": "Teste die benötigten Anwendungen am vorgesehenen Arbeitsplatz, bevor du dort eine dringende Abgabe einplanst. Dazu gehören die freigegebene Verbindung zu Unternehmenssystemen und die Anmeldung mit deinem eigenen Konto. Denke auch an das Gerät oder den Sicherheitsschlüssel für die zusätzliche Anmeldebestätigung. Verwende keine gemeinsam genutzten Konten als Abkürzung. Falls ein Zugriff nur aus einem bestimmten Netz möglich ist, kläre die Lösung mit der zuständigen IT. Arbeite bei einem ersten Verbindungstest mit unverfänglichen Beispieldaten, statt vertrauliche Unterlagen sichtbar auszubreiten."
+    },
+    {
+      "heading": "Den nächsten Einstieg vor dem Einpacken festhalten",
+      "text": "Schließe den Arbeitstag mit einer kurzen Übergabenotiz an dich selbst ab: Wo liegt der aktuelle Stand, was ist noch offen und welcher konkrete Schritt folgt? „Angebot weiterbearbeiten“ ist wenig hilfreich. „Leistungsumfang mit der freigegebenen Vorlage abgleichen, danach zur Prüfung geben“ erleichtert den Einstieg. Verknüpfe die Notiz mit dem Originaldokument. Wenn andere auf dich warten, halte zusätzlich fest, wann sie mit einer Rückmeldung rechnen können. Teile im Team mit, an welchem Ort du erreichbar bist, sofern das für gemeinsame Termine relevant ist."
+    },
+    {
+      "heading": "Den Wechsel bei der Besichtigung mitdenken",
+      "text": "Prüfe nach einigen Wechseln, an welcher Stelle du immer wieder Zeit verlierst: fehlendes Zubehör, unklare Ablage oder ein Zugang, der nicht funktioniert. Verbessere gezielt diesen Schritt, statt dein gesamtes System neu aufzubauen. Wenn du regelmäßig zwischen Zuhause und einem Arbeitsplatz in Traun wechseln möchtest, bring deinen tatsächlichen Bedarf zur Besichtigung mit. Julia und Roland zeigen dir AUFELD21 in Traun-Oedt nach Vereinbarung. Wir klären persönlich, welcher Arbeitsplatz und welche aktuell verfügbare Nutzung zu deinem Rhythmus passen – einschließlich der Frage, was du jeweils mitbringen musst."
+    }
+  ]
+},
+{
   "slug": "online-weiterbildung-im-coworking",
   "title": "Online-Weiterbildung im Coworking: So planst du deinen Lernblock",
   "category": "Lernen im Arbeitsalltag",
