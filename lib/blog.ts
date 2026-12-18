@@ -1,5 +1,38 @@
 export const blogPosts = [
 {
+  "slug": "postservice-oder-buero-traun",
+  "title": "Postservice in Traun oder eigenes Büro? Was du wirklich brauchst",
+  "category": "Büroservice",
+  "description": "Wie du Briefpost, Paketannahme und Abholung in Traun organisierst und wann ein Arbeitsplatz oder ein eigenes Büro sinnvoll ist.",
+  "date": "2026-12-18",
+  "sections": [
+    {
+      "heading": "Was passiert nach der Benachrichtigung?",
+      "text": "Du bist häufig bei Kunden und arbeitest abends zu Hause. Am Dienstag kommt ein wichtiger Brief an, nach Traun kommst du erst am Freitag. Reicht dir die Nachricht, dass Post da ist, oder musst du den Inhalt schon am Dienstag kennen? Von dieser Frage hängt ab, ob ein Postservice zu deinem Alltag passt. Geh dafür die Sendungen der letzten Arbeitswoche durch. Notiere jeweils, wann du den Inhalt gebraucht hast und wer ihn hätte abholen können."
+    },
+    {
+      "heading": "Was der Postservice bei AUFELD21 umfasst",
+      "text": "AUFELD21 nimmt Briefpost an, sortiert sie und benachrichtigt dich über den Eingang. Die Abholung in Traun-Oedt vereinbarst du vorab. Die Benachrichtigung enthält keinen Scan des Briefs. Öffnen, Scannen und Weiterleiten gehören nicht zum Paket. Wenn du solche Leistungen brauchst, kläre vorab, was möglich ist und welche Kosten dafür anfallen. Im Beispiel mit dem Dienstagstermin brauchst du also einen eigenen Plan, wie du rechtzeitig an den Inhalt kommst."
+    },
+    {
+      "heading": "Wenn auch Pakete kommen",
+      "text": "Ein flacher Umschlag mit Stoffmustern und ein Karton mit Warenproben können für dasselbe Projekt bestimmt sein. Für die Annahme macht das einen Unterschied. Paketannahme ist bei AUFELD21 nur nach Vereinbarung möglich. Gib bei deiner Anfrage an, wie groß die Sendungen ungefähr sind, wie oft sie kommen und wie lange sie bis zur Abholung liegen würden. Besprich auch, was während deines Urlaubs passiert und ob eine andere Person für dich abholen darf."
+    },
+    {
+      "heading": "Wofür möchtest du die Anschrift nutzen?",
+      "text": "Beim Paket Postservice ist die Anschrift für den Postempfang vorgesehen. Sie ist keine Firmenbuch- oder Gewerbeadresse. Beim Business-Standort steht zusätzlich der Firmenname am Postkasten. Welche Nutzung der Anschrift für deine Tätigkeit möglich ist, prüfen Julia und Roland individuell. Beschreibe den gewünschten Zweck bei der Anfrage möglichst genau und warte die Klärung ab, bevor du die Adresse auf Drucksorten oder deiner Website verwendest."
+    },
+    {
+      "heading": "Wann ein Arbeitsplatz dazukommt",
+      "text": "Wenn du deine Briefe abholst und zu Hause bearbeitest, kann der Postservice ausreichen. Möchtest du nach der Abholung regelmäßig Rechnungen prüfen oder Angebote schreiben, frag zusätzlich nach einem Coworking-Platz. Für häufige vertrauliche Gespräche kann ein eigenes Büro besser passen. Im Postservice sind keine Meetingraum-Stunden enthalten. Wenn du gelegentlich Kunden empfängst, lass dir auch das enthaltene Raumkontingent beim Business-Standort erklären."
+    },
+    {
+      "heading": "So kannst du deine Anfrage formulieren",
+      "text": "„Ich arbeite überwiegend von zu Hause und bin mittwochs in Traun. Ich bekomme regelmäßig Briefpost und gelegentlich kleine Musterpakete. Kann ich mittwochnachmittags abholen? Wie lässt sich die Abholung während meiner Abwesenheit regeln? Für die Bearbeitung vor Ort würde ich gern einen Arbeitsplatz besichtigen.“ Passe den Text an deinen Bedarf an. Abholzeiten, Sendungsvolumen, Laufzeit und Kündigung werden schriftlich vereinbart. Besichtigungen bei AUFELD21 sind nach Vereinbarung möglich."
+    }
+  ]
+},
+{
   "slug": "zwischen-homeoffice-und-coworking-wechseln",
   "title": "Zwischen Homeoffice und Coworking wechseln: Ohne jeden Tag neu anzufangen",
   "category": "Arbeitsorte organisieren",
