@@ -1,5 +1,38 @@
 export const blogPosts = [
 {
+  "slug": "einarbeitung-im-kleinen-buero",
+  "title": "Einarbeitung im kleinen Büro – wie gelingt der erste Tag?",
+  "description": "So bereitest du den ersten Arbeitstag im kleinen Team vor. Mit einer Beispielaufgabe, klaren Zuständigkeiten und Tipps für die Einarbeitung im Coworking.",
+  "category": "Teamarbeit",
+  "date": "2026-12-22",
+  "sections": [
+    {
+      "heading": "Was soll am Abend schon allein klappen?",
+      "text": "Eine neue Kollegin fängt an. Du hast den Vormittag für die Einschulung reserviert, am Nachmittag bist du bei einem Kunden. Was kann sie in dieser Zeit schon selbst erledigen? Nimm eine Aufgabe, die im Alltag häufig vorkommt und die ihr danach gemeinsam prüfen könnt. Ein guter Einstieg ist etwa, aus einer Musteranfrage einen Angebotsentwurf zu erstellen. Der Entwurf bleibt intern. So kann die Kollegin den ganzen Ablauf ausprobieren, ohne dass versehentlich ein Angebot an Kunden geht."
+    },
+    {
+      "heading": "Den Platz für die Einschulung vorbereiten",
+      "text": "Setzt euch vor dem ersten Arbeitstag probeweise so hin, wie ihr später gemeinsam auf den Bildschirm schauen wollt. Kann die neue Kollegin selbst tippen und hast du daneben Platz für deine Notizen? Wenn du im offenen Coworking jeden Schritt laut erklären musst, plant für diesen Teil einen separaten Raum ein. Klärt auch, wo die Kollegin anschließend selbstständig arbeiten kann und wie sie an diesem Tag Zugang bekommt."
+    },
+    {
+      "heading": "Ein Beispiel mit einer offenen Frage vorbereiten",
+      "text": "Für die Übung reicht eine erfundene Anfrage. Ein Betrieb möchte einen Workshop im Frühjahr buchen und bittet um ein Angebot. Das Thema und der Ort stehen fest, die Teilnehmerzahl fehlt. Leg die gültige Vorlage und ein fertiges Muster ohne Kundendaten bereit. Erkläre, wofür die Teilnehmerzahl wichtig ist. Wenn davon etwa die Materialmenge abhängt, soll die Kollegin die Frage markieren und eine Rückfrage formulieren. So lernt sie, wann sie selbst weitermachen kann und wann ihr eine Angabe fehlt."
+    },
+    {
+      "heading": "Die Rollen nach dem ersten Durchgang tauschen",
+      "text": "Zeig zunächst, wo du die Vorlage findest und wie du einen Entwurf ablegst. Lass dann die Kollegin mit einer neuen Musteranfrage beginnen. Diesmal steht die Teilnehmerzahl fest, aber der Veranstaltungsort fehlt. Gib ihr Zeit, die passende Stelle selbst zu finden. Frag anschließend, welche Angaben sie übernehmen konnte und was sie vor einer Freigabe noch klären würde. Wenn sie bei der Vorlagensuche hängen bleibt, ergänzt gemeinsam den genauen Ablageort in der Anleitung."
+    },
+    {
+      "heading": "Wer hilft während eines Außentermins?",
+      "text": "Vereinbart vor deiner Abfahrt, welche Fragen warten können und an wen sich die Kollegin bei einem gesperrten Zugang wenden kann. Ist niemand erreichbar, gib ihr eine Aufgabe, die auch ohne diesen Zugang funktioniert. Sie kann zum Beispiel anhand der Musteranfrage eine Liste der fehlenden Angaben schreiben. Haltet gleich fest, wann ihr den Entwurf gemeinsam durchgeht und wer später echte Angebote freigibt."
+    },
+    {
+      "heading": "Wie viel gemeinsamen Platz braucht ihr auf Dauer?",
+      "text": "Schaut nach den ersten Arbeitstagen darauf, wie oft ihr noch nebeneinandersitzt und längere Gespräche führt. Für gelegentliche Erklärungen kann ein reservierter Besprechungsraum ausreichen. Wenn ihr laufend gemeinsam an Entwürfen arbeitet, lohnt es sich, ein eigenes Büro anzusehen. Bei AUFELD21 in Traun-Oedt können Mitglieder den Meetingraum digital reservieren. Julia und Roland zeigen euch nach Vereinbarung die möblierten Büros und Coworking-Plätze. Bringt zur Besichtigung euren typischen Tagesablauf mit und fragt nach der aktuellen Verfügbarkeit."
+    }
+  ]
+},
+{
   "slug": "postservice-oder-buero-traun",
   "title": "Postservice in Traun oder eigenes Büro? Was du wirklich brauchst",
   "category": "Büroservice",
