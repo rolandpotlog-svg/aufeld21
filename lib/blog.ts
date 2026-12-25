@@ -1,5 +1,38 @@
 export const blogPosts = [
 {
+  "slug": "eigener-monitor-im-coworking",
+  "title": "Kann ich im Coworking einen eigenen Monitor aufstellen?",
+  "description": "So prüfst du bei der Besichtigung in Traun, ob dein Bildschirm auf den Tisch passt, wie du ihn anschließt und was nach Feierabend bleiben darf.",
+  "category": "Arbeitsplatz",
+  "date": "2026-12-25",
+  "sections": [
+    {
+      "heading": "Mitbringen und stehen lassen getrennt klären",
+      "text": "Du möchtest am Laptop Angebote schreiben und daneben die Kalkulation offen haben. Dafür würdest du gern deinen Monitor von zu Hause mitnehmen. Frag vor dem ersten Arbeitstag, ob du ihn am gewünschten Platz aufstellen darfst. Wenn du ihn täglich brauchst, kläre gleich mit, ob er über Nacht dort bleiben kann und wer den Tisch an deinen freien Tagen nutzt. Auch bei einem festen Platz lohnt sich diese Absprache."
+    },
+    {
+      "heading": "Eine Schablone für die Besichtigung",
+      "text": "Stell den Monitor zu Hause auf ein Stück Papier und zeichne den Standfuß nach. Markiere auf dem Blatt auch, wie weit der Bildschirm links und rechts über den Fuß hinausragt. Miss von der hinteren Kante des Standfußes bis zur Vorderseite des Bildschirms. So weißt du, wo die Bildfläche später über dem Tisch liegt. Plane hinten Platz für die eingesteckten Kabel ein."
+    },
+    {
+      "heading": "Passt der Laptop noch daneben?",
+      "text": "Leg die Schablone bei der Besichtigung auf den Tisch. Stell den Laptop aufgeklappt daneben und leg Tastatur, Maus und deinen üblichen Notizblock dazu. Probiere aus, ob du noch eine Seite umblättern kannst, ohne die Maus wegzuschieben. Achte bei einem gemeinsam genutzten Tisch darauf, dass der Bildschirm auch seitlich innerhalb deines Platzes bleibt."
+    },
+    {
+      "heading": "Wenn der Standfuß zu viel Platz braucht",
+      "text": "Ein Monitorarm mit Tischklemme braucht eine geeignete freie Kante. Schau unter die Tischplatte, ob dort ein Rahmen oder ein Kabelkanal im Weg ist. Frag vor der Montage, ob eine Klemme erlaubt ist. Wenn du den Platz jeden Abend räumen musst, probiere zuerst aus, ob dir ein tragbarer Bildschirm für die Kalkulation reicht."
+    },
+    {
+      "heading": "Den Anschluss mit einer echten Aufgabe testen",
+      "text": "Nimm nach Absprache dein Gerät samt Kabel und Adapter mit. Öffne eine Mustertabelle ohne Kundendaten und einen leeren Angebotsentwurf. Siehst du auf beiden Bildschirmen dasselbe, wähle in den Anzeigeeinstellungen den erweiterten Desktop. Schiebe die Tabelle auf den zweiten Bildschirm und prüfe, ob die Spalten gut lesbar sind. Schließ dabei auch das Ladegerät an. So merkst du, ob für alles gleichzeitig ein Anschluss frei ist."
+    },
+    {
+      "heading": "So kannst du bei AUFELD21 in Traun anfragen",
+      "text": "„Ich arbeite regelmäßig mit Laptop und eigenem Monitor. Kann ich bei einer Besichtigung ausprobieren, wie beides nebeneinander auf den Tisch passt? Ich möchte den Monitor auch an Tagen stehen lassen, an denen ich im Homeoffice bin. Welcher Platz kommt dafür infrage?“ Schick uns am besten die Breite des Bildschirms und die Maße des Standfußes mit. Besichtigungen vereinbaren wir persönlich."
+    }
+  ]
+},
+{
   "slug": "einarbeitung-im-kleinen-buero",
   "title": "Einarbeitung im kleinen Büro – wie gelingt der erste Tag?",
   "description": "So bereitest du den ersten Arbeitstag im kleinen Team vor. Mit einer Beispielaufgabe, klaren Zuständigkeiten und Tipps für die Einarbeitung im Coworking.",
