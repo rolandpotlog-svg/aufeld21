@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import {
   addDays,
@@ -54,6 +54,8 @@ import { InvoiceReminder } from "./invoice-reminder";
 import { MonthExport } from "./month-export";
 import { InvoiceStatusBadge } from "./invoice-status-badge";
 import { invoiceStatus } from "@/lib/invoices/status";
+import { byDeadline, dueLabel, groupInvoices, initialFilter, matchesScope, monthLabel, type InvoiceFilter } from "@/lib/invoices/overview";
+import { InvoiceFilters } from "./invoice-filters";
 import { initialPortalView, portalNavigation, visiblePortalView, type PortalView } from "@/lib/portal/navigation";
 import { PushSettings, disconnectPushBeforeLogout } from "./push-settings";
 import { MeetingSettings } from "./meeting-settings";
@@ -167,13 +169,17 @@ function googleCalendarUrl(booking: Booking) {
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
+const subscribeOnce = () => () => {};
+
 export default function Home() {
+  // The static demo has no login screen; its initial tab depends on the client URL.
+  const clientReady = useSyncExternalStore(subscribeOnce, () => true, () => false);
   const configured =
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 
   if (!configured) {
-    return <BookingApp demo />;
+    return clientReady ? <BookingApp demo /> : null;
   }
 
   return <BookingApp demo={false} />;
@@ -192,7 +198,18 @@ function BookingApp({ demo }: { demo: boolean }) {
   const [cancellationError, setCancellationError] = useState("");
   const cancellationInFlight = useRef(false);
   const [invoiceYear, setInvoiceYear] = useState("all");
-  const [invoiceScope, setInvoiceScope] = useState("month");
+  const [invoiceFilter, setInvoiceFilter] = useState(initialFilter);
+  const [savingPayment, setSavingPayment] = useState(false);
+  const [paymentError, setPaymentError] = useState("");
+  function showAdminInvoices(scope: InvoiceFilter["scope"] = "open") {
+    setInvoiceFilter({ ...initialFilter, scope });
+    setAdminTab("invoices");
+    refreshPortal();
+  }
+  function selectPayment(invoice: Invoice) {
+    setPaymentError("");
+    setPaymentDraft({ invoice, paidOn: formatInTimeZone(new Date(), TZ, "yyyy-MM-dd") });
+  }
   const [billingRun, setBillingRun] = useState<{ started_at: string; finished_at: string | null; created_count: number; errors: Array<{ name?: string; month?: string; message: string }> } | null>(null);
   const [billingRunError, setBillingRunError] = useState(false);
   const [spaceDocuments, setSpaceDocuments] = useState<Array<{ id: string; title: string; storage_path: string }>>([]);
@@ -231,7 +248,10 @@ function BookingApp({ demo }: { demo: boolean }) {
     setRequestedView(next);
     if (next === "invoices") window.scrollTo(0, 0);
   }
-  const [adminTab, setAdminTab] = useState<"overview" | "people" | "invoices" | "documents" | "issues" | "emails" | "contacts" | "access">(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("view") === "issues" ? "issues" : "overview");
+  const [adminTab, setAdminTab] = useState<"overview" | "people" | "invoices" | "documents" | "issues" | "emails" | "contacts" | "access">(() => {
+    const requested = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("view") : null;
+    return requested === "admin-invoices" ? "invoices" : requested === "issues" ? "issues" : "overview";
+  });
   const [issueDraft, setIssueDraft] = useState<IssueDraft | null>(null);
   const [sendingIssue, setSendingIssue] = useState(false);
   const [issueError, setIssueError] = useState("");
@@ -316,7 +336,7 @@ function BookingApp({ demo }: { demo: boolean }) {
   ] : []);
   const [invoiceNoticeId, setInvoiceNoticeId] = useState<string | null>(null);
   const [generatingInvoices, setGeneratingInvoices] = useState(false);
-  const [invoiceMemberFilter, setInvoiceMemberFilter] = useState("all");
+
   const [billingMember, setBillingMember] = useState<ManagedMember | null>(null);
   const [selectedDossierId, setSelectedDossierId] = useState("");
   const [deposits, setDeposits] = useState<Deposit[]>(demo ? [
@@ -421,18 +441,12 @@ function BookingApp({ demo }: { demo: boolean }) {
   const openInvoiceGross = openInvoices.reduce((sum, invoice) => sum + invoiceGross(invoice), 0);
   const overdueInvoices = openInvoices.filter((invoice) => invoiceIsOverdue(invoice, todayVienna));
   const draftInvoices = invoices.filter((invoice) => invoice.status === "draft");
-  const visibleAdminInvoices = invoices.filter(
-    (invoice) => invoice.status !== "cancelled" && (invoiceMemberFilter === "all" || invoice.member_id === invoiceMemberFilter)
-      && (invoiceScope === "all" || (invoiceScope === "month" && invoice.billing_month === currentBillingMonth)
-        || (invoiceScope === "open" && invoiceIsOpen(invoice, todayVienna))
-        || (invoiceScope === "future" && invoice.issue_date > todayVienna)),
-  );
-  const invoiceGroups = managedMembers
-    .map((managedMember) => ({
-      member: managedMember,
-      invoices: visibleAdminInvoices.filter((invoice) => invoice.member_id === managedMember.id),
-    }))
-    .filter((group) => group.invoices.length > 0);
+  const invoiceGroups = useMemo(() =>
+    groupInvoices(invoices, managedMembers, invoiceFilter, todayVienna),
+    [invoices, managedMembers, invoiceFilter, todayVienna]);
+  const invoiceMonths = [...new Set(invoices.filter(i => i.status !== "cancelled").map(i => i.billing_month))].sort().reverse();
+  const billedIds = new Set(invoices.filter(i => i.status !== "cancelled").map(i => i.member_id));
+  const invoiceMembers = managedMembers.filter(m => billedIds.has(m.id));
   const missingBillingProfiles = billingMembers.filter((item) => !item.billing_address || item.monthly_rent_net == null || !item.contract_start);
   const tenantDepositIssues = billingMembers.filter((item) => item.role === "member" || item.role === "admin").filter((item) => {
     const deposit = deposits.find((entry) => entry.member_id === item.id);
@@ -447,13 +461,9 @@ function BookingApp({ demo }: { demo: boolean }) {
   const memberInvoices = invoices.filter((invoice) => invoice.member_id === member?.id && !["draft", "cancelled"].includes(invoice.status));
   const invoiceYears = [...new Set(memberInvoices.map((invoice) => invoice.billing_month.slice(0, 4)))].sort().reverse();
   const memberDocuments = documents.filter((item) => item.member_id === member?.id && item.visible_to_member && isOriginalDocument(item) && (member?.role === "member" || member?.role === "admin" || item.document_type !== "mietvertrag"));
-  const memberOpenInvoices = member
-    ? invoices.filter((invoice) =>
-        invoice.member_id === member.id
-        && invoice.status === "final"
-        && invoice.issue_date <= todayVienna,
-      )
-    : [];
+  const memberOpenInvoices = openInvoices.filter(invoice => invoice.member_id === member?.id).sort(byDeadline);
+  const nextOpenInvoice = memberOpenInvoices[0];
+  const nextOpenStatus = nextOpenInvoice && invoiceStatus(nextOpenInvoice, todayVienna);
   const selectedDossier = managedMembers.find((item) => item.id === selectedDossierId);
   const dossierInvoices = selectedDossier
     ? invoices.filter((invoice) => invoice.member_id === selectedDossier.id && invoice.status !== "cancelled")
@@ -1038,19 +1048,25 @@ function BookingApp({ demo }: { demo: boolean }) {
 
   async function markInvoicePaid(event: React.FormEvent) {
     event.preventDefault();
-    if (!paymentDraft) return;
+    if (!paymentDraft || savingPayment) return;
     const { invoice, paidOn } = paymentDraft;
-    if (supabase) {
-      const { error } = await supabase.rpc("mark_invoice_paid", { target_invoice_id: invoice.id, target_paid_on: paidOn });
-      if (error) {
-        setToast("Der Zahlungseingang konnte nicht gespeichert werden.");
-        return;
+    setSavingPayment(true);
+    setPaymentError("");
+    try {
+      if (supabase) {
+        const { error } = await supabase.rpc("mark_invoice_paid", { target_invoice_id: invoice.id, target_paid_on: paidOn });
+        if (error) throw error;
       }
+      const paidAt = fromZonedTime(`${paidOn} 00:00:00`, TZ).toISOString();
+      setInvoices(current => current.map(item => item.id === invoice.id ? { ...item, status: "paid", paid_at: paidAt } : item));
+      setPaymentDraft(null);
+      setToast(`Zahlung für ${invoice.invoice_number} am ${formatInTimeZone(paidAt, TZ, "dd.MM.yyyy")} gespeichert.`);
+    } catch {
+      setPaymentError("Zahlung nicht bestätigt. Bitte den aktuellen Rechnungsstatus prüfen, bevor du es erneut versuchst.");
+    } finally {
+      setSavingPayment(false);
+      refreshPortal();
     }
-    const paidAt = fromZonedTime(`${paidOn} 00:00:00`, TZ).toISOString();
-    setInvoices((current) => current.map((item) => item.id === invoice.id ? { ...item, status: "paid", paid_at: paidAt } : item));
-    setPaymentDraft(null);
-    setToast(`Zahlung für ${invoice.invoice_number} am ${formatInTimeZone(paidAt, TZ, "dd.MM.yyyy")} gespeichert.`);
   }
 
   async function undoInvoicePayment(invoice: Invoice) {
@@ -1381,7 +1397,7 @@ function BookingApp({ demo }: { demo: boolean }) {
               <button key={item.view} onClick={() => setView(item.view)} aria-current={view === item.view ? "page" : undefined}
                 className={`flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium transition ${view === item.view ? "bg-white text-stone-900 shadow-sm" : "text-stone-600 hover:text-stone-900"}`}>
                 {item.label}
-                {item.view === "invoices" && memberOpenInvoices.length > 0 && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-900" aria-label={`${memberOpenInvoices.length} offene Rechnungen`}>{memberOpenInvoices.length}</span>}
+                {item.view === "invoices" && nextOpenStatus && <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${nextOpenStatus.badge}`} aria-label={`${memberOpenInvoices.length} offene Rechnungen`}>{memberOpenInvoices.length}</span>}
               </button>
             ))}
           </nav>
@@ -1427,7 +1443,7 @@ function BookingApp({ demo }: { demo: boolean }) {
             <button key={item.view} onClick={() => setView(item.view)} aria-current={view === item.view ? "page" : undefined}
               className={`flex min-h-11 min-w-0 flex-wrap items-center justify-center gap-1 rounded-xl px-1 py-2 text-sm font-semibold sm:flex-1 ${view === item.view ? "bg-[#17231c] text-white" : "text-stone-600 hover:bg-stone-100"}`}>
               {item.label}
-              {item.view === "invoices" && memberOpenInvoices.length > 0 && <span className="rounded-full bg-red-100 px-1.5 py-0.5 text-xs font-semibold text-red-900" aria-label={`${memberOpenInvoices.length} offene Rechnungen`}>{memberOpenInvoices.length}</span>}
+              {item.view === "invoices" && nextOpenStatus && <span className={`rounded-full px-1.5 py-0.5 text-xs font-semibold ${nextOpenStatus.badge}`} aria-label={`${memberOpenInvoices.length} offene Rechnungen`}>{memberOpenInvoices.length}</span>}
             </button>
           ))}
         </nav>
@@ -1447,7 +1463,7 @@ function BookingApp({ demo }: { demo: boolean }) {
             </div>
           )}
 
-          {member.role !== "employee" && invoiceNotice && (
+          {member.role !== "employee" && invoiceNotice && !invoiceIsOpen(invoiceNotice, todayVienna) && (
             <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-4 text-emerald-950 shadow-sm sm:flex-row sm:items-center sm:px-5" role="status">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-700 text-white"><FileText size={21} /></span>
               <span className="min-w-0 flex-1">
@@ -1479,17 +1495,24 @@ function BookingApp({ demo }: { demo: boolean }) {
             </div>
           )}
 
-          {member.role !== "employee" && !invoiceNotice && memberOpenInvoices.length > 0 && (
-            <button
-              onClick={() => { setInvoiceYear("all"); setView("invoices"); }}
-              className="mb-6 flex w-full items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-4 text-left text-red-950 shadow-sm transition hover:bg-red-100 sm:px-5"
-              aria-label="Offene Rechnungen anzeigen"
-            >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-red-100 text-red-800"><CircleAlert size={20} /></span>
+          {member.role !== "employee" && nextOpenInvoice && (
+            <button type="button" className={`mb-6 flex w-full items-center gap-3 rounded-2xl border border-l-4 p-4 text-left text-stone-900 sm:px-5 ${nextOpenStatus.surface}`}
+              onClick={() => {
+                if (invoiceNotice) dismissInvoiceNotice(invoiceNotice.id);
+                setInvoiceYear("all");
+                setView("invoices");
+              }}>
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold">{memberOpenInvoices.length === 1 ? "Eine Rechnung ist noch offen" : `${memberOpenInvoices.length} Rechnungen sind noch offen`}</span>
-                <span className="mt-0.5 block text-sm text-red-800">
-                  Offener Betrag: {memberOpenInvoices.reduce((sum, invoice) => sum + invoiceGross(invoice), 0).toLocaleString("de-AT", { style: "currency", currency: "EUR" })} · Antippen für Details und PDF.
+                <span className="flex flex-wrap items-center gap-2 font-semibold">
+                  <InvoiceStatusBadge invoice={nextOpenInvoice} today={todayVienna} />
+                  <span>{monthLabel(nextOpenInvoice.billing_month)} · {nextOpenInvoice.invoice_number}</span>
+                </span>
+                <span className="mt-1.5 block text-sm leading-6">
+                  <strong>{invoiceGross(nextOpenInvoice).toLocaleString("de-AT", { style: "currency", currency: "EUR" })}</strong>
+                  {" · "}{dueLabel(nextOpenInvoice.due_date)}
+                </span>
+                <span className="mt-1 block text-sm text-stone-600">
+                  {memberOpenInvoices.length > 1 ? `Alle ${memberOpenInvoices.length} offenen Rechnungen ansehen` : "Details und PDF ansehen"}
                 </span>
               </span>
               <ChevronRight className="shrink-0" size={20} />
@@ -1682,8 +1705,8 @@ function BookingApp({ demo }: { demo: boolean }) {
                   <div key={invoice.id} className={`flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-l-4 p-4 sm:flex-row sm:items-center ${invoiceStatus(invoice, todayVienna).surface}`}>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2 sm:gap-3"><p className="break-words font-semibold">{invoice.invoice_number}</p><InvoiceStatusBadge invoice={invoice} today={todayVienna} /></div>
-                      <p className="mt-2 text-sm text-stone-700">{new Date(invoice.billing_month).toLocaleDateString("de-AT", { month: "long", year: "numeric" })} · <span className="font-semibold">{invoiceGross(invoice).toLocaleString("de-AT", { style: "currency", currency: "EUR" })} brutto</span></p>
-                      <p className="mt-1 text-sm text-stone-600">{invoice.status === "paid" ? invoice.paid_at ? `Bezahlt am ${formatInTimeZone(invoice.paid_at, TZ, "dd.MM.yyyy")}` : "Zahlung bestätigt" : `Fällig am ${new Date(invoice.due_date).toLocaleDateString("de-AT")}`}</p>
+                      <p className="mt-2 text-sm text-stone-700">{monthLabel(invoice.billing_month)} · <span className="font-semibold">{invoiceGross(invoice).toLocaleString("de-AT", { style: "currency", currency: "EUR" })} brutto</span></p>
+                      <p className="mt-1 text-sm text-stone-600">{invoice.status === "paid" ? invoice.paid_at ? `Bezahlt am ${formatInTimeZone(invoice.paid_at, TZ, "dd.MM.yyyy")}` : "Zahlung bestätigt" : dueLabel(invoice.due_date)}</p>
                     </div>
                     <button onClick={() => downloadInvoice(invoice)} className="flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 text-sm font-semibold hover:bg-stone-100">
                       <Download size={16} /> PDF
@@ -1773,14 +1796,14 @@ function BookingApp({ demo }: { demo: boolean }) {
               <p className="mt-2 text-stone-500">Zentrale Verwaltung · {format(new Date(), "MMMM yyyy", { locale: de })}</p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
-              <button onClick={() => setAdminTab("invoices")} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 text-sm font-semibold hover:bg-stone-50"><FileText size={17} /> Rechnungen prüfen</button>
+              <button onClick={() => showAdminInvoices()} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 text-sm font-semibold hover:bg-stone-50"><FileText size={17} /> Rechnungen prüfen</button>
               <button onClick={() => setInviteDraft({ name: "", email: "", role: "employee" })} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#17231c] px-4 text-sm font-semibold text-white"><Plus size={18} /> Person einladen</button>
             </div>
           </div>
 
           <nav className="mt-6 grid grid-cols-2 gap-2 rounded-2xl bg-stone-100 p-1 sm:grid-cols-4 xl:grid-cols-8" aria-label="Adminbereiche">
             {([['overview', 'Übersicht'], ['contacts', 'Anfragen'], ['people', 'Personen'], ['invoices', 'Rechnungen'], ['documents', 'Unterlagen'], ['issues', 'Meldungen'], ['access', 'Zugänge'], ['emails', 'E-Mail & Push']] as const).map(([tabValue, label]) => (
-              <button key={tabValue} onClick={() => setAdminTab(tabValue)} className={`flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition ${adminTab === tabValue ? "bg-white text-stone-900 shadow-sm" : "text-stone-500 hover:text-stone-800"}`}>{label}{tabValue === "contacts" && <EnquiryBadge supabase={supabase} revision={revision} />}{tabValue === "issues" && openIssueReports.length > 0 && <span className="grid min-h-5 min-w-5 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{openIssueReports.length > 9 ? "9+" : openIssueReports.length}</span>}</button>
+              <button key={tabValue} onClick={() => tabValue === "invoices" ? showAdminInvoices() : setAdminTab(tabValue)} className={`flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition ${adminTab === tabValue ? "bg-white text-stone-900 shadow-sm" : "text-stone-500 hover:text-stone-800"}`}>{label}{tabValue === "contacts" && <EnquiryBadge supabase={supabase} revision={revision} />}{tabValue === "issues" && openIssueReports.length > 0 && <span className="grid min-h-5 min-w-5 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{openIssueReports.length > 9 ? "9+" : openIssueReports.length}</span>}</button>
             ))}
           </nav>
 
@@ -1819,8 +1842,8 @@ function BookingApp({ demo }: { demo: boolean }) {
             <section className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-7">
               <div className="flex items-start justify-between gap-4"><div><p className="text-sm font-medium text-emerald-700">Prioritäten</p><h2 className="mt-1 text-xl font-semibold">Was jetzt zu tun ist</h2></div><CircleAlert className="text-emerald-700" /></div>
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                <button onClick={() => setAdminTab("invoices")} className="rounded-2xl bg-stone-50 p-4 text-left hover:bg-stone-100"><span className="text-2xl font-semibold">{overdueInvoices.length}</span><span className="ml-2 text-sm text-stone-600">überfällige Rechnungen</span></button>
-                <button onClick={() => setAdminTab("invoices")} className="rounded-2xl bg-stone-50 p-4 text-left hover:bg-stone-100"><span className="text-2xl font-semibold">{invoices.filter((invoice) => invoice.status === "paid").length}</span><span className="ml-2 text-sm text-stone-600">Zahlungen bestätigt</span></button>
+                <button onClick={() => showAdminInvoices("overdue")} className="rounded-2xl bg-stone-50 p-4 text-left hover:bg-stone-100"><span className="text-2xl font-semibold">{overdueInvoices.length}</span><span className="ml-2 text-sm text-stone-600">überfällige Rechnungen</span></button>
+                <button onClick={() => showAdminInvoices("paid")} className="rounded-2xl bg-stone-50 p-4 text-left hover:bg-stone-100"><span className="text-2xl font-semibold">{invoices.filter((invoice) => invoice.status === "paid").length}</span><span className="ml-2 text-sm text-stone-600">Zahlungen bestätigt</span></button>
                 <button onClick={() => setAdminTab("people")} className="rounded-2xl bg-stone-50 p-4 text-left hover:bg-stone-100"><span className="text-2xl font-semibold">{missingBillingProfiles.length}</span><span className="ml-2 text-sm text-stone-600">Abrechnungsprofile offen</span></button>
                 <button onClick={() => setAdminTab("documents")} className="rounded-2xl bg-stone-50 p-4 text-left hover:bg-stone-100"><span className="text-2xl font-semibold">{tenantDepositIssues.length}</span><span className="ml-2 text-sm text-stone-600">Kautionen prüfen</span></button>
                 <button onClick={() => setAdminTab("issues")} className="rounded-2xl bg-stone-50 p-4 text-left hover:bg-stone-100"><span className="text-2xl font-semibold">{openIssueReports.length}</span><span className="ml-2 text-sm text-stone-600">offene Meldungen</span></button>
@@ -1830,7 +1853,7 @@ function BookingApp({ demo }: { demo: boolean }) {
               <p className="text-sm font-medium text-emerald-800">Schnellzugriff</p><h2 className="mt-1 text-xl font-semibold">Verwalten</h2>
               <div className="mt-5 grid gap-2">
                 <button onClick={() => setAdminTab("people")} className="flex h-12 items-center gap-3 rounded-xl bg-white px-4 text-left font-semibold"><Users size={18} className="text-emerald-700" /> Personen & Stunden</button>
-                <button onClick={() => setAdminTab("invoices")} className="flex h-12 items-center gap-3 rounded-xl bg-white px-4 text-left font-semibold"><FileText size={18} className="text-emerald-700" /> Rechnungen & Zahlungen</button>
+                <button onClick={() => showAdminInvoices()} className="flex h-12 items-center gap-3 rounded-xl bg-white px-4 text-left font-semibold"><FileText size={18} className="text-emerald-700" /> Rechnungen & Zahlungen</button>
                 <button onClick={() => setAdminTab("documents")} className="flex h-12 items-center gap-3 rounded-xl bg-white px-4 text-left font-semibold"><ShieldCheck size={18} className="text-emerald-700" /> Kautionen & Unterlagen</button>
                 <button onClick={() => setAdminTab("issues")} className="flex h-12 items-center gap-3 rounded-xl bg-white px-4 text-left font-semibold"><CircleAlert size={18} className="text-emerald-700" /> Meldungen aus dem Space</button>
               </div>
@@ -1919,7 +1942,7 @@ function BookingApp({ demo }: { demo: boolean }) {
                     {(!isTeamMember(selectedDossier) || dossierInvoices.length > 0) && <div>
                       <div className="flex items-center justify-between gap-3"><div><p className="text-sm font-medium text-emerald-700">Finanzen</p><h4 className="mt-1 text-lg font-semibold">Alle Rechnungen</h4></div><span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-500">{dossierInvoices.length}</span></div>
                       <div className="mt-4 space-y-3">
-                        {dossierInvoices.length === 0 ? <p className="p-4 text-sm text-stone-500">Noch keine Rechnungen vorhanden.</p> : dossierInvoices.map((invoice) => <div key={invoice.id} className={`flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-l-4 p-4 sm:flex-row sm:items-center ${invoiceStatus(invoice, todayVienna).surface}`}><div><div className="flex flex-wrap items-center gap-2"><p className="font-semibold">{invoice.invoice_number || "Entwurf"}</p><InvoiceStatusBadge invoice={invoice} today={todayVienna} /></div><p className="mt-2 text-sm text-stone-600">{new Date(invoice.billing_month).toLocaleDateString("de-AT", { month: "long", year: "numeric" })} · {invoiceGross(invoice).toLocaleString("de-AT", { style: "currency", currency: "EUR" })}{invoice.paid_at ? ` · bezahlt am ${formatInTimeZone(invoice.paid_at, TZ, "dd.MM.yyyy")}` : ` · fällig am ${new Date(invoice.due_date).toLocaleDateString("de-AT")}`}</p></div><div className="flex flex-wrap gap-2">{invoice.status === "final" && <button onClick={() => setPaymentDraft({ invoice, paidOn: formatInTimeZone(new Date(), TZ, "yyyy-MM-dd") })} className="min-h-11 rounded-xl bg-emerald-700 px-3 text-xs font-semibold text-white">Als bezahlt</button>}{invoice.status === "paid" && <button onClick={() => undoInvoicePayment(invoice)} className="min-h-11 rounded-xl border border-stone-200 px-3 text-xs font-semibold text-stone-700">Wieder offen</button>}<button onClick={() => downloadInvoice(invoice)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-stone-200 px-3 text-xs font-semibold"><Download size={14} /> PDF</button></div></div>)}
+                        {dossierInvoices.length === 0 ? <p className="p-4 text-sm text-stone-500">Noch keine Rechnungen vorhanden.</p> : dossierInvoices.map((invoice) => <div key={invoice.id} className={`flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-l-4 p-4 sm:flex-row sm:items-center ${invoiceStatus(invoice, todayVienna).surface}`}><div><div className="flex flex-wrap items-center gap-2"><p className="font-semibold">{invoice.invoice_number || "Entwurf"}</p><InvoiceStatusBadge invoice={invoice} today={todayVienna} /></div><p className="mt-2 text-sm text-stone-600">{monthLabel(invoice.billing_month)} · {invoiceGross(invoice).toLocaleString("de-AT", { style: "currency", currency: "EUR" })}{invoice.paid_at ? ` · bezahlt am ${formatInTimeZone(invoice.paid_at, TZ, "dd.MM.yyyy")}` : ` · ${dueLabel(invoice.due_date)}`}</p></div><div className="flex flex-wrap gap-2">{invoice.status === "final" && <button onClick={() => selectPayment(invoice)} className="min-h-11 rounded-xl bg-emerald-700 px-3 text-xs font-semibold text-white">Als bezahlt</button>}{invoice.status === "paid" && <button onClick={() => undoInvoicePayment(invoice)} className="min-h-11 rounded-xl border border-stone-200 px-3 text-xs font-semibold text-stone-700">Wieder offen</button>}<button onClick={() => downloadInvoice(invoice)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-stone-200 px-3 text-xs font-semibold"><Download size={14} /> PDF</button></div></div>)}
                       </div>
                     </div>}
 
@@ -1970,68 +1993,73 @@ function BookingApp({ demo }: { demo: boolean }) {
           </div>
 
           <div id="admin-invoices" className={`${adminTab !== "invoices" ? "hidden " : ""}mt-6 scroll-mt-6`}>
-            <div className="mb-4"><MonthExport supabase={supabase} /></div>
-            <section className="rounded-3xl bg-[#17231c] p-5 text-white shadow-sm sm:p-7">
-              <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-                <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#c9ff70]">Automatische Abrechnung</p>
-                  <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Nur noch Zahlung kontrollieren.</h2>
-                  <p className="mt-2 max-w-2xl text-sm leading-6 text-stone-300">Am 25. jedes Monats werden die Rechnungen für den Folgemonat automatisch erstellt, nummeriert und im Portal des jeweiligen Mieters abgelegt. Zahlungsziel ist jeweils der 10. des Leistungsmonats.</p>
+            <details className="rounded-2xl border border-stone-200 bg-white px-4 open:pb-4" open={billingRunError || Boolean(billingRun?.errors.length)}>
+              <summary className="cursor-pointer py-3 text-sm font-semibold text-stone-700">Monatsexport & automatische Abrechnung</summary>
+              <div className="mb-4"><MonthExport supabase={supabase} /></div>
+              <section className="rounded-3xl bg-[#17231c] p-5 text-white shadow-sm sm:p-7">
+                <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+                  <div>
+                    <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#c9ff70]">Automatische Abrechnung</p>
+                    <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Nur noch Zahlung kontrollieren.</h2>
+                    <p className="mt-2 max-w-2xl text-sm leading-6 text-stone-300">Am 25. jedes Monats werden die Rechnungen für den Folgemonat automatisch erstellt, nummeriert und im Portal des jeweiligen Mieters abgelegt. Zahlbar bis zum 10. des Leistungsmonats. Fällt der Termin auf ein Wochenende oder einen Feiertag, gilt der nächste Arbeitstag.</p>
+                  </div>
+                  <button onClick={generateMonthlyInvoices} disabled={generatingInvoices} className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-stone-900 hover:bg-stone-100 disabled:opacity-60">
+                    <FileText size={17} /> {generatingInvoices ? "Wird erstellt …" : "Jetzt prüfen & erstellen"}
+                  </button>
                 </div>
-                <button onClick={generateMonthlyInvoices} disabled={generatingInvoices} className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-stone-900 hover:bg-stone-100 disabled:opacity-60">
-                  <FileText size={17} /> {generatingInvoices ? "Wird erstellt …" : "Jetzt prüfen & erstellen"}
-                </button>
-              </div>
-            </section>
+              </section>
 
-            <div className="mt-4 rounded-2xl border border-stone-200 bg-white p-4 text-sm" role="status">
-              {billingRunError ? <p className="text-red-700">Abrechnungsprotokoll nicht erreichbar. Bitte Konfiguration prüfen.</p> : billingRun ? <>
-                <p className="font-semibold">Letzter Abrechnungslauf: {formatInTimeZone(billingRun.started_at, TZ, "dd.MM.yyyy HH:mm")}</p>
-                <p className="mt-1 text-stone-500">{!billingRun.finished_at ? "Lauf noch nicht abgeschlossen. Bei längerer Wartezeit bitte erneut prüfen." : `${billingRun.created_count} Rechnung(en) erstellt · ${billingRun.errors.length ? "Prüfung erforderlich" : "Ohne gemeldete Fehler"}`}</p>
-                {billingRun.errors.map((error, index) => <p key={index} className="mt-2 text-red-700">{error.name ? error.name + ": " : ""}{error.message}</p>)}
-              </> : <p className="text-stone-500">Noch kein Lauf mit dem neuen Abrechnungsprotokoll. „Jetzt prüfen & erstellen“ kontrolliert fehlende Monatsrechnungen.</p>}
-            </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              <article className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"><p className="text-sm text-stone-500">Offen</p><p className="mt-1 text-2xl font-semibold">{openInvoices.length}</p><p className="mt-1 text-xs text-stone-400">{openInvoiceGross.toLocaleString("de-AT", { style: "currency", currency: "EUR" })} ausständig</p></article>
-              <article className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"><p className="text-sm text-stone-500">Überfällig</p><p className={`mt-1 text-2xl font-semibold ${overdueInvoices.length ? "text-red-700" : "text-stone-900"}`}>{overdueInvoices.length}</p><p className="mt-1 text-xs text-stone-400">benötigen deine Kontrolle</p></article>
-              <article className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"><p className="text-sm text-stone-500">Bezahlt</p><p className="mt-1 text-2xl font-semibold text-emerald-700">{invoices.filter((invoice) => invoice.status === "paid").length}</p><p className="mt-1 text-xs text-stone-400">Zahlungseingänge bestätigt</p></article>
-            </div>
-
-            <section className="mt-4 rounded-3xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6">
-              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                <div><p className="text-sm font-medium text-emerald-700">Mieterübersicht</p><h3 className="mt-1 text-xl font-semibold">Rechnungen nach Person</h3></div>
-                <select value={invoiceMemberFilter} onChange={(event) => setInvoiceMemberFilter(event.target.value)} className="h-11 min-w-56 rounded-xl border border-stone-300 bg-white px-3 text-sm font-semibold outline-none focus:border-emerald-700" aria-label="Mieter auswählen">
-                  <option value="all">Alle Mieter</option>
-                  {billingMembers.map((billingMemberItem) => <option key={billingMemberItem.id} value={billingMemberItem.id}>{billingMemberItem.billing_name || billingMemberItem.name}{billingMemberItem.office_name ? ` · ${billingMemberItem.office_name}` : ""}</option>)}
-                </select>
+              <div className="mt-4 rounded-2xl border border-stone-200 bg-white p-4 text-sm" role="status">
+                {billingRunError ? <p className="text-red-700">Abrechnungsprotokoll nicht erreichbar. Bitte Konfiguration prüfen.</p> : billingRun ? <>
+                  <p className="font-semibold">Letzter Abrechnungslauf: {formatInTimeZone(billingRun.started_at, TZ, "dd.MM.yyyy HH:mm")}</p>
+                  <p className="mt-1 text-stone-500">{!billingRun.finished_at ? "Lauf noch nicht abgeschlossen. Bei längerer Wartezeit bitte erneut prüfen." : `${billingRun.created_count} Rechnung(en) erstellt · ${billingRun.errors.length ? "Prüfung erforderlich" : "Ohne gemeldete Fehler"}`}</p>
+                  {billingRun.errors.map((error, index) => <p key={index} className="mt-2 text-red-700">{error.name ? error.name + ": " : ""}{error.message}</p>)}
+                </> : <p className="text-stone-500">Noch kein Lauf mit dem neuen Abrechnungsprotokoll. „Jetzt prüfen & erstellen“ kontrolliert fehlende Monatsrechnungen.</p>}
               </div>
-              <label className="mt-4 flex flex-wrap items-center gap-3 text-sm font-medium">Zeitraum
-                <select value={invoiceScope} onChange={(event) => setInvoiceScope(event.target.value)} className="min-h-11 rounded-xl border border-stone-300 bg-white px-3">
-                  <option value="month">Dieser Monat</option><option value="open">Alle offenen Rechnungen</option><option value="future">Vorausrechnungen</option><option value="all">Gesamtes Archiv</option>
-                </select>
-              </label>
-              {draftInvoices.length > 0 && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{draftInvoices.length} älterer Entwurf ist noch vorhanden und kann einmalig finalisiert werden. Neue Rechnungen werden automatisch fertig erstellt.</p>}
+            </details>
+            <section className="mt-4 min-w-0 rounded-3xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6">
+              <InvoiceFilters filter={invoiceFilter} onChange={setInvoiceFilter} members={invoiceMembers} months={invoiceMonths}
+                counts={{ open: openInvoices.length, today: openInvoices.filter(i => matchesScope(i, "today", todayVienna)).length,
+                  overdue: overdueInvoices.length, paid: invoices.filter(i => i.status === "paid").length }}
+                outstanding={openInvoiceGross.toLocaleString("de-AT", { style: "currency", currency: "EUR" })} />
+              {draftInvoices.length > 0 && <button type="button" className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900" onClick={() => setInvoiceFilter({ ...initialFilter, scope: "all" })}>Entwürfe im Archiv anzeigen ({draftInvoices.length})</button>}
 
               <div className="mt-5 space-y-4">
-                {invoiceGroups.length === 0 ? <p className="rounded-2xl bg-stone-50 p-6 text-sm text-stone-500">Für diese Auswahl sind noch keine Rechnungen vorhanden.</p> : invoiceGroups.map((group) => {
-                  const groupOpen = group.invoices.filter((invoice) => invoiceIsOpen(invoice, todayVienna));
+                {invoiceGroups.length === 0 ? <div className="rounded-2xl bg-stone-50 p-5 text-sm text-stone-600" role="status">
+                  Keine Rechnungen für diese Auswahl.
+                  <button type="button" className="ml-1 min-h-11 font-semibold text-emerald-800 underline" onClick={() => setInvoiceFilter({ ...initialFilter, scope: "all" })}>Gesamtes Archiv anzeigen</button>
+                </div> : invoiceGroups.map((group) => {
+                  const oldest = group.open[0];
+                  const allPaid = !oldest && group.invoices.every(i => i.status === "paid");
                   return (
                     <article key={group.member.id} className="overflow-hidden rounded-2xl border border-stone-200">
-                      <div className="flex flex-col justify-between gap-3 bg-stone-50 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
-                        <div><p className="font-semibold">{group.member.billing_name || group.member.name}</p><p className="mt-1 text-xs text-stone-500">{group.member.office_name || group.member.email}</p></div>
-                        <div className="flex items-center gap-2"><span className={`rounded-full px-3 py-1 text-xs font-semibold ${groupOpen.length ? "bg-red-100 text-red-900" : group.invoices.every((invoice) => invoice.status === "paid") ? "bg-emerald-100 text-emerald-900" : "bg-stone-100 text-stone-700"}`}>{groupOpen.length ? `${groupOpen.length} offen` : group.invoices.every((invoice) => invoice.status === "paid") ? "Alles bezahlt" : "Keine aktuelle Forderung"}</span><span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-stone-500">{group.invoices.length} Rechnungen</span></div>
+                      <div className="flex flex-col justify-between gap-3 bg-stone-50 px-4 py-4 sm:flex-row sm:items-center sm:px-5 [overflow-wrap:anywhere]">
+                        <div><p className="break-words font-semibold">{group.member.billing_name || group.member.name}</p><p className="mt-1 text-xs text-stone-500">{group.member.office_name || group.member.email}</p></div>
+                        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                          {oldest ? <button type="button" className={`rounded-full border px-3 py-2 hover:underline ${invoiceStatus(oldest, todayVienna).badge}`}
+                            onClick={() => setInvoiceFilter({ ...initialFilter, member: group.member.id })}>
+                            {group.open.length} offen · alle Monate
+                          </button> : allPaid && <span className="rounded-full bg-emerald-100 px-3 py-1 text-emerald-900">Alles bezahlt</span>}
+                          <span className="text-stone-600">{group.invoices.length === 1 ? "1 Rechnung" : `${group.invoices.length} Rechnungen`}</span>
+                        </div>
                       </div>
                       <div className="divide-y divide-stone-100">
                         {group.invoices.map((invoice) => (
-                          <div key={invoice.id} className={`flex flex-col justify-between gap-4 border-l-4 p-4 sm:flex-row sm:items-center sm:px-5 ${invoiceStatus(invoice, todayVienna).surface}`}>
-                            <div className="flex min-w-0 items-center gap-3">
-                              <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${invoice.status === "paid" ? "bg-emerald-50 text-emerald-700" : "bg-stone-100 text-stone-700"}`}><FileText size={18} /></div>
-                              <div className="min-w-0"><p className="truncate font-semibold">{invoice.invoice_number || "Alter Entwurf"} · {new Date(invoice.billing_month).toLocaleDateString("de-AT", { month: "long", year: "numeric" })}</p><p className="mt-1 text-sm text-stone-500">{invoiceGross(invoice).toLocaleString("de-AT", { style: "currency", currency: "EUR" })} brutto{invoice.paid_at ? ` · bezahlt am ${formatInTimeZone(invoice.paid_at, TZ, "dd.MM.yyyy")}` : ` · fällig am ${new Date(invoice.due_date).toLocaleDateString("de-AT")}`}</p></div>
+                          <div key={invoice.id} className={`flex min-w-0 flex-col justify-between gap-3 border-l-4 p-4 sm:px-5 xl:flex-row xl:items-center ${invoiceStatus(invoice, todayVienna).surface}`}>
+                            <div className="min-w-0 text-sm">
+                              {invoice.status === "final" ?
+                                <button type="button" className="block min-h-11 text-left font-semibold text-emerald-900 underline decoration-emerald-700/40 underline-offset-4 hover:decoration-emerald-800"
+                                  onClick={() => selectPayment(invoice)}>{invoice.invoice_number} · {monthLabel(invoice.billing_month)}</button> :
+                                <p className="font-semibold">{invoice.invoice_number || "Alter Entwurf"} · {monthLabel(invoice.billing_month)}</p>}
+                              <p className="mt-1 text-stone-600">
+                                {invoiceGross(invoice).toLocaleString("de-AT", { style: "currency", currency: "EUR" })} brutto · {" "}
+                                {invoice.status === "paid" ? invoice.paid_at ? `Bezahlt am ${formatInTimeZone(invoice.paid_at, TZ, "dd.MM.yyyy")}` : "Zahlung bestätigt" : dueLabel(invoice.due_date)}
+                              </p>
                             </div>
-                            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                            <div className="flex flex-wrap items-center gap-2 xl:justify-end">
                               <InvoiceStatusBadge invoice={invoice} today={todayVienna} />
                               {invoice.status === "draft" && <button onClick={() => finalizeInvoice(invoice)} className="min-h-11 rounded-xl bg-[#17231c] px-3 text-sm font-semibold text-white">Einmalig finalisieren</button>}
-                              {invoice.status === "final" && <button onClick={() => setPaymentDraft({ invoice, paidOn: formatInTimeZone(new Date(), TZ, "yyyy-MM-dd") })} className="min-h-11 rounded-xl bg-emerald-700 px-3 text-sm font-semibold text-white hover:bg-emerald-800">Als bezahlt markieren</button>}
+                              {invoice.status === "final" && <button onClick={() => selectPayment(invoice)} className="min-h-11 rounded-xl bg-emerald-700 px-3 text-sm font-semibold text-white hover:bg-emerald-800">Als bezahlt markieren</button>}
                               {invoice.status === "paid" && <button onClick={() => undoInvoicePayment(invoice)} className="min-h-11 rounded-xl border border-stone-200 px-3 text-sm font-semibold hover:bg-stone-100">Korrigieren</button>}
                               {invoiceIsOverdue(invoice, todayVienna) && <InvoiceReminder invoice={invoice.id} supabase={supabase} />}
                               {(invoice.status === "final" || invoice.status === "paid") && <button onClick={() => prepareInvoiceEmail(invoice)} className="flex min-h-11 items-center gap-2 rounded-xl border border-stone-200 px-3 text-sm font-semibold hover:bg-stone-100"><Send size={15} /> E-Mail</button>}
@@ -2527,10 +2555,19 @@ function BookingApp({ demo }: { demo: boolean }) {
       {paymentDraft && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-stone-950/40 sm:items-center sm:p-6">
           <section className="max-h-[90dvh] min-w-0 w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl [overflow-wrap:anywhere] bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-7" role="dialog" aria-modal="true" aria-labelledby="payment-title">
-            <div className="flex items-start justify-between gap-4"><div><p className="text-sm font-medium text-emerald-700">Zahlungseingang</p><h2 id="payment-title" className="mt-1 text-2xl font-semibold">Bezahlt am</h2><p className="mt-2 text-sm text-stone-500">{paymentDraft.invoice.invoice_number} · {invoiceGross(paymentDraft.invoice).toLocaleString("de-AT", { style: "currency", currency: "EUR" })} brutto</p></div><button onClick={() => setPaymentDraft(null)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-stone-100" aria-label="Schließen"><X size={19} /></button></div>
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-emerald-700">Zahlungseingang</p>
+                <h2 id="payment-title" className="mt-1 text-xl font-semibold">{paymentDraft.invoice.invoice_number} · {monthLabel(paymentDraft.invoice.billing_month)}</h2>
+                <p className="mt-2 text-sm">{managedMembers.find(m => m.id === paymentDraft.invoice.member_id)?.billing_name || paymentDraft.invoice.members?.name}</p>
+                <p className="mt-1 font-semibold">{invoiceGross(paymentDraft.invoice).toLocaleString("de-AT", { style: "currency", currency: "EUR" })} brutto</p>
+              </div>
+              <button disabled={savingPayment} onClick={() => setPaymentDraft(null)} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-stone-100" aria-label="Schließen"><X size={19} /></button>
+            </div>
             <form onSubmit={markInvoicePaid} className="mt-6 space-y-5">
-              <label><span className="mb-2 block text-sm font-medium text-stone-700">Zahlungsdatum</span><input required type="date" max={formatInTimeZone(new Date(), TZ, "yyyy-MM-dd")} value={paymentDraft.paidOn} onChange={(event) => setPaymentDraft({ ...paymentDraft, paidOn: event.target.value })} className="h-12 w-full rounded-xl border border-stone-300 px-4 outline-none focus:border-emerald-700" /></label>
-              <button type="submit" className="h-12 w-full rounded-xl bg-emerald-700 text-sm font-semibold text-white">Zahlung speichern</button>
+              <label className="block"><span className="mb-2 block text-sm font-medium text-stone-700">Eingang am Konto</span><input disabled={savingPayment} required type="date" max={formatInTimeZone(new Date(), TZ, "yyyy-MM-dd")} value={paymentDraft.paidOn} onChange={(event) => setPaymentDraft({ ...paymentDraft, paidOn: event.target.value })} className="h-12 min-w-0 w-full rounded-xl border border-stone-300 px-4 outline-none focus:border-emerald-700" /></label>
+              {paymentError && <p role="alert" className="text-sm font-medium text-red-800">{paymentError}</p>}
+              <button type="submit" disabled={savingPayment} className="h-12 w-full rounded-xl bg-emerald-700 text-sm font-semibold text-white disabled:opacity-60">{savingPayment ? "Speichert …" : "Zahlung speichern"}</button>
             </form>
           </section>
         </div>

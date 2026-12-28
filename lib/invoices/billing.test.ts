@@ -8,7 +8,7 @@ test("calendar months include the 31st, February and leap years", () => {
   assert.equal(billingPeriod("2027-02-01").days, 28);
   assert.equal(billingPeriod("2028-02-01").days, 29);
   assert.equal(billingPeriod("2027-01-01").issueDate, "2026-12-25");
-  assert.equal(billingPeriod("2027-01-01").dueDate, "2027-01-10");
+  assert.equal(billingPeriod("2027-01-01").dueDate, "2027-01-11");
 });
 test("reject malformed/nonexistent billing months", () => {
   for (const value of ["2026-13-01", "2026-00-01", "2026-02-30", "2026-8-01", "invalid"]) assert.equal(isBillingMonth(value), false);

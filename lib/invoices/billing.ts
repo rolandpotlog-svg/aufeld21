@@ -1,4 +1,5 @@
 import { formatInTimeZone } from "date-fns-tz";
+import { paymentDeadline } from "./deadline.ts";
 
 export const BILLING_TZ = "Europe/Vienna";
 export const dateOnly = (date: Date) => date.toISOString().slice(0, 10);
@@ -17,7 +18,7 @@ export function billingPeriod(month: string) {
   return {
     start: month, end: dateOnly(end), days: end.getUTCDate(),
     issueDate: dateOnly(new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() - 1, 25))),
-    dueDate: dateOnly(new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 10))),
+    dueDate: paymentDeadline(month.slice(0, 8) + "10"),
   };
 }
 
@@ -42,7 +43,7 @@ export function invoiceIsOpen(invoice: InvoiceState, today: string) {
   return invoice.status === "final" && invoice.issue_date <= today;
 }
 export function invoiceIsOverdue(invoice: InvoiceState, today: string) {
-  return invoiceIsOpen(invoice, today) && invoice.due_date < today;
+  return invoiceIsOpen(invoice, today) && paymentDeadline(invoice.due_date) < today;
 }
 
 export function isOriginalDocument(document: { title: string; storage_path: string }) {

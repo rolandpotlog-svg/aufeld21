@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
+import { paymentDeadline } from '../invoices/deadline.ts';
 
 const admin = '00000000-0000-4000-8000-000000000001', tenant = '00000000-0000-4000-8000-000000000002', invoice = '00000000-0000-4000-8000-000000000003';
 const original = await readFile(new URL('../../supabase/migrations/20260907190833_email_notifications.sql', import.meta.url), 'utf8');
@@ -43,6 +44,32 @@ async function submit(db: PGlite, n: number, ip = 'a', email = 'b') {
 async function preview(db: PGlite, user = admin) { return (await db.query<{ p: { fingerprint: string; recipient: string; text: string } }>('select invoice_reminder_preview($1,$2) p', [invoice, user])).rows[0].p; }
 async function queue(db: PGlite, n: number, fingerprint: string) { return db.query('select queue_invoice_reminder($1,$2,$3,$4)', [invoice, id(n), admin, fingerprint]); }
 async function state(db: PGlite) { return (await db.query<{ status: string; payload: { to: string[]; text: string }; request_id: number }>("select * from email_notifications where kind='reminder'")).rows[0]; }
+
+test('calendar: preserves originals, adjusts new invoices, blocks early preview and queue, matches portal dates', async () => {
+  const db = await setup();
+  try {
+    const sql = await readFile(new URL('../../supabase/migrations/20261228220850_invoice_deadlines_at.sql', import.meta.url), 'utf8');
+    await db.query("update invoices set due_date='2027-01-10', issue_date='2026-12-25' where id=$1", [invoice]);
+    // Freeze only the test database clock used by the preview.
+    const withDate = (date: string) => sql.replace("(now() at time zone 'Europe/Vienna')::date", "date '" + date + "'");
+    await db.exec(withDate('2027-01-11'));
+    await db.exec('grant insert on invoices to service_role; grant update on invoices,members to service_role; set role service_role');
+    const dates = await db.query<{ day: string; due: string }>(
+      "select d::date::text as day, invoice_calendar.deadline(d::date)::text as due from generate_series(timestamp '2026-01-01',timestamp '2032-12-31','1 day') d");
+    for (const { day, due } of dates.rows) assert.equal(due, paymentDeadline(day), day);
+    const stored = await db.query<{ due: string }>("select due_date::text due from invoices where id=$1", [invoice]);
+    assert.equal(stored.rows[0].due, '2027-01-10');
+    const draft = await db.query<{ due: string }>("insert into invoices(id,member_id,status,due_date) values ($1,$2,'draft','2027-01-10') returning due_date::text due", [id(61),tenant]);
+    assert.equal(draft.rows[0].due, '2027-01-11');
+    await assert.rejects(preview(db), /NOT_OVERDUE/);
+    await assert.rejects(queue(db, 62, '0'.repeat(32)), /NOT_OVERDUE/);
+    await db.exec('reset role');
+    const tomorrow = withDate('2027-01-12');
+    await db.exec(tomorrow.slice(tomorrow.indexOf('create or replace function public.invoice_reminder_preview')));
+    await db.exec('set role service_role');
+    assert.match((await preview(db)).text, /11\.01\.2027/);
+  } finally { await db.close(); }
+});
 
 test('enquiries: private access, rate limit rollback, idempotency and optimistic edits', async () => {
   const db = await setup();

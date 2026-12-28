@@ -21,6 +21,9 @@ test('employees have no invoice tab and invoice links fall back to their start p
 
 test('invoice deep links and the former invoice anchor open the new tab; issue links stay intact', () => {
   assert.equal(initialPortalView('?view=invoices'), 'invoices');
+  const adminInvoices = initialPortalView('?view=admin-invoices');
+  assert.equal(visiblePortalView(adminInvoices, 'admin'), 'admin');
+  for (const role of ['member', 'partner', 'employee']) assert.equal(visiblePortalView(adminInvoices, role), 'dashboard');
   assert.equal(initialPortalView('', '#member-invoices'), 'invoices');
   assert.equal(initialPortalView('?view=issues'), 'admin');
   assert.equal(initialPortalView('?view=issues', '#member-invoices'), 'admin');

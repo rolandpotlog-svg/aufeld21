@@ -14,7 +14,7 @@ export function portalNavigation(role: string) {
 
 export function initialPortalView(search: string, hash = ''): PortalView {
   const requested = new URLSearchParams(search).get('view');
-  if (requested === 'issues') return 'admin';
+  if (requested === 'issues' || requested === 'admin-invoices') return 'admin';
   if (requested === 'invoices' || hash === '#member-invoices') return 'invoices';
   return 'dashboard';
 }

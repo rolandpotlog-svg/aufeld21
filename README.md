@@ -117,7 +117,8 @@ Vercel hostet die Web-App. Resend übernimmt die automatischen Auth-Mails; norma
 
 ### Abrechnungsverhalten
 
-- Am 25. werden Rechnungen für den Folgemonat erstellt; Fälligkeit ist der 10. des Leistungsmonats.
+- Am 25. werden Rechnungen für den Folgemonat erstellt. Der 10. des Leistungsmonats verschiebt sich bei Wochenende oder bundesweitem österreichischem Feiertag auf den nächsten Arbeitstag. Migration `20261228220850_invoice_deadlines_at.sql` vor dem Portal-Release anwenden. Keine Änderung ausgestellter Originale: Abweichende Druckdaten zeigt das Portal zusätzlich zur tatsächlichen Frist. Die Erinnerung ist erst danach möglich.
+- Admin → Rechnungen (`/portal?view=admin-invoices`) startet mit allen offenen Posten über alle Monate. Nach Leistungsmonat, Status, Mieter oder Rechnungsnummer filtern. Nummer anklicken, tatsächlichen Eingang prüfen und mit Datum bestätigen. Kein automatischer Bankabgleich.
 - Rechnungsnummern werden atomar in Postgres vergeben (`A21-YYYY-NNNN`). Eine Unique-Constraint verhindert Dubletten zusätzlich.
 - Grundmieten werden bei Vertragsbeginn oder -ende im laufenden Monat nach Kalendertagen aliquotiert.
 - 12 Meetingraum-Stunden sind je Kalendermonat inklusive; weitere Nutzung kostet 12 € netto je Stunde und wird in 30-Minuten-Schritten erfasst.
