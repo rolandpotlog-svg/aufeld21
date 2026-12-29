@@ -1,5 +1,38 @@
 export const blogPosts = [
 {
+  "slug": "serientermine-im-kleinen-team-pruefen",
+  "title": "Welche Serientermine braucht euer kleines Team noch?",
+  "description": "Zum Jahreswechsel den Kalender aufräumen und gemeinsame Bürotage planen. Mit einem Beispiel für die Wochenrunde und einer Probe für den Jänner.",
+  "category": "Teamarbeit",
+  "date": "2026-12-29",
+  "sections": [
+    {
+      "heading": "Wer fährt nur für die Wochenrunde ins Büro?",
+      "text": "Die Besprechung am Montag steht schon für das ganze nächste Jahr im Kalender. Eine Kollegin kommt dafür aus dem Homeoffice nach Traun. Gleich danach fährt sie zum ersten Kunden. Bevor ihr auch den Raum für das ganze Jahr reserviert, schaut euch an, wofür ihr bei den letzten Treffen tatsächlich zusammen am Tisch sitzen musstet."
+    },
+    {
+      "heading": "Die letzte Einladung als Ausgangspunkt nehmen",
+      "text": "Öffnet die Notizen zu einer typischen Wochenrunde. Schreibt neben jeden Punkt, was sich durch das Gespräch geändert hat. Bei „Liefertermin bestätigt“ haben alle denselben Stand erfahren. Bei „Montage verschoben“ habt ihr vielleicht gemeinsam die Reihenfolge der Aufträge geändert. Fehlen euch Notizen, fragt reihum, was ihr nach dem Treffen anders gemacht habt als davor."
+    },
+    {
+      "heading": "Was würde ohne den Termin liegen bleiben?",
+      "text": "Spielt die Woche einmal ohne die Runde durch. Wo erfährt die Kollegin unterwegs, dass der Liefertermin steht? Wer merkt, wenn zwei Aufträge denselben Monteur brauchen? Wenn ihr den Liefertermin ohnehin im gemeinsamen Auftragsplan seht, könnt ihr euch das Vorlesen sparen. Für die Doppelbelegung braucht ihr jemanden, der den Konflikt erkennt und die Betroffenen zusammenholt."
+    },
+    {
+      "heading": "Ein Beispiel für die neue Wochenrunde",
+      "text": "Vereinbart für den Jänner, dass jeder vor der Runde offene Konflikte im Auftragsplan markiert. Die Einsatzplanung prüft die Einträge am vereinbarten Stichtag und gibt vor der ersten Anfahrt Bescheid, ob das Treffen stattfindet. Gibt es etwas zu klären, kommen die Personen zusammen, die Aufträge verschieben oder Alternativen anbieten können. Alle anderen finden die geänderte Einteilung danach im Plan."
+    },
+    {
+      "heading": "Woran merkt ihr, ob die Probe funktioniert?",
+      "text": "Schaut am Ende des Jänners nach, ob jemand wegen fehlender Informationen nachtelefonieren musste oder vergeblich ins Büro gefahren ist. Fragt auch, ob euch der regelmäßige persönliche Austausch gefehlt hat. Wenn gerade das gemeinsame Durchdenken kniffliger Fälle wertvoll war, könnt ihr dafür bewusst Zeit an einem gemeinsamen Bürotag reservieren."
+    },
+    {
+      "heading": "Den Raum passend zur Aufgabe wählen",
+      "text": "Wollt ihr verschiedene Einsatzpläne nebeneinander skizzieren, hilft eine große freie Fläche. Bei AUFELD21 in Traun gibt es im Meetingraum ein Flipchart und ein Samsung-Smartboard. Der Raum bietet Platz für bis zu sieben Personen. Wenn ihr regelmäßig vor Ort zusammenarbeiten möchtet, könnt ihr nach Vereinbarung die Arbeitsplätze und den Raum besichtigen. Fragt dabei nach der Verfügbarkeit für eure Bürotage."
+    }
+  ]
+},
+{
   "slug": "eigener-monitor-im-coworking",
   "title": "Kann ich im Coworking einen eigenen Monitor aufstellen?",
   "description": "So prüfst du bei der Besichtigung in Traun, ob dein Bildschirm auf den Tisch passt, wie du ihn anschließt und was nach Feierabend bleiben darf.",
