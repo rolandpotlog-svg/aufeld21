@@ -1,5 +1,38 @@
 export const blogPosts = [
 {
+  "slug": "feierabend-im-homeoffice",
+  "title": "Wie gelingt der Feierabend im Homeoffice?",
+  "description": "Du klappst den Laptop zu und sitzt beim Abendessen schon wieder davor? So findest du heraus, was deinen Arbeitstag verlängert und wann ein Arbeitsplatz in Traun hilft.",
+  "category": "Homeoffice",
+  "date": "2027-01-01",
+  "sections": [
+    {
+      "heading": "Wann hast du den Laptop wieder aufgeklappt?",
+      "text": "Vielleicht wolltest du nur nachsehen, ob die Freigabe für ein Angebot da ist. Dann hast du gleich die Änderungen eingetragen, den Anhang getauscht und die nächste Nachricht beantwortet. Geh den letzten solchen Abend rückwärts durch. Was war der erste Anlass, wieder anzufangen? Davon hängt ab, welche Änderung sich für dich lohnt."
+    },
+    {
+      "heading": "Wenn du auf eine Antwort wartest",
+      "text": "Leg schon beim Abschicken fest, bis wann du eine Rückmeldung noch am selben Tag verarbeiten kannst. Eine mögliche Formulierung ist „Wenn ich deine Freigabe bis 15 Uhr bekomme, schicke ich das Angebot heute noch raus. Sonst mache ich das morgen Vormittag.“ Wähle die Zeiten so, dass sie zu deinen Vereinbarungen passen. Damit weiß auch dein Gegenüber, was passiert, wenn die Antwort später kommt."
+    },
+    {
+      "heading": "Wenn der Arbeitsplatz beim Abendessen noch da ist",
+      "text": "Am Esstisch reicht manchmal ein Blick auf die offene Mappe, um wieder über die Kalkulation nachzudenken. Probier eine flache Kiste aus, in die Laptop, Ladekabel und Mappe zusammen hineinpassen. Stell sie nach der Arbeit außer Sichtweite. Wenn dein Tisch fest eingerichtet bleibt, räum versuchsweise nur das weg, was dich beim Vorbeigehen wieder an die Arbeit zieht."
+    },
+    {
+      "heading": "Wenn du deine Arbeit am Handy mitnimmst",
+      "text": "Schau nach, weshalb du am Abend das Postfach öffnest. Brauchst du etwa die Adresse für den ersten Kundentermin am nächsten Morgen? Trag sie gleich bei der Terminvereinbarung in den beruflichen Kalender ein. So kannst du die Fahrt planen, ohne nebenbei sämtliche neuen Anfragen zu sehen. Für vereinbarte Bereitschaftszeiten klärt im Team, über welchen Kanal dringende Fälle ankommen."
+    },
+    {
+      "heading": "Eine kleine Probe für die nächste Arbeitswoche",
+      "text": "Verändere zuerst nur den Punkt, der bei dir am häufigsten vorkommt. Notiere abends, ob du nach dem geplanten Schluss noch gearbeitet hast und was der Anlass war. Halte auch fest, wenn du dich bewusst für eine spätere Schicht entschieden hast. Ein frei gewählter Abendtermin ist etwas anderes als eine Runde im Postfach, die du gar nicht vorhattest."
+    },
+    {
+      "heading": "Wann ein eigener Arbeitsweg helfen kann",
+      "text": "Wenn dich vor allem der sichtbare Arbeitsplatz zurück an den Tisch holt, kann der Heimweg vom Coworking einen klaren Schlusspunkt setzen. Wartest du dagegen unterwegs schon wieder auf eine Freigabe, probier zuerst die Absprache zur Rückmeldung aus. Bei einer vereinbarten Besichtigung bei AUFELD21 in Traun-Oedt kannst du dir die Arbeitsplätze ansehen und klären, welche Arbeitsmittel vor Ort bleiben dürfen."
+    }
+  ]
+},
+{
   "slug": "serientermine-im-kleinen-team-pruefen",
   "title": "Welche Serientermine braucht euer kleines Team noch?",
   "description": "Zum Jahreswechsel den Kalender aufräumen und gemeinsame Bürotage planen. Mit einem Beispiel für die Wochenrunde und einer Probe für den Jänner.",
